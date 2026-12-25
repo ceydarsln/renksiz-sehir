@@ -1,0 +1,37 @@
+.scene-camp .star-trail,
+.scene-camp .fire-glow,
+.scene-camp .flames { opacity: 0; }
+
+.scene-camp #obj-star.act-fall .actor { animation: camp-star-fall 2s ease-in-out; }
+.scene-camp #obj-star.act-fall .star-trail { animation: camp-star-trail 2s ease-in-out; }
+@keyframes camp-star-fall {
+  45% { transform: translate(136px, 76px); opacity: 0; }
+  48% { transform: none; opacity: 0; }
+}
+@keyframes camp-star-trail {
+  12%, 35% { opacity: 0.85; }
+}
+
+.scene-camp #obj-fish.act-swim .actor { animation: camp-swim 3s ease-in-out; }
+@keyframes camp-swim {
+  35% { transform: translate(-54px, -37px) rotate(11deg); }
+  70% { transform: translate(29px, 15px) rotate(-10deg); }
+}
+
+.scene-camp #obj-fire.act-burn .flames,
+.scene-camp #obj-fire[data-hold="burn"] .flames { opacity: 1; }
+.scene-camp #obj-fire.act-burn .fire-glow,
+.scene-camp #obj-fire[data-hold="burn"] .fire-glow { opacity: 0.42; }
+.scene-camp #obj-fire.act-burn .flames {
+  animation: camp-flame 0.24s ease-in-out 8 alternate;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+@keyframes camp-flame {
+  to { transform: scale(1.07, 0.78) skewX(-7deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-camp .obj .actor,
+  .scene-camp .obj .actor * { animation: none !important; }
+}

@@ -1,0 +1,232 @@
+/* Tren istasyonu sahnesine özel görünüş ve hareketler. Her kural .scene-station ile başlar; anahtar kareler station- ile. */
+
+/* ---- Saklı parçalar: yalnızca bir duruşta ya da bir fiil sırasında görünür ---- */
+.scene-station :is(.p-seat, .p-floor, .d-sit, .arm-wave, .dots, .watch, .arm-watch,
+  .ring-lines, .steam, .sparks, .laundry, .case-inside) { display: none; }
+
+/* ---- Duruş ----
+   Ayakta durmak varsayılan. Bankta (kızın evi ya da bank:on) oturur; bankın altında yere oturur
+   (köpek de oturur, böylece sığar). Yer değiştirirken (hop) herkes ayakta yürür.
+   :where() bu kuralların özgüllüğünü düşük tutar; yürüyüş ve fiil kuralları onları ezer. */
+.scene-station :where(#obj-girl:not([data-at]), [data-at='bench:on']) .p-stand { display: none; }
+.scene-station :where(#obj-girl:not([data-at]), [data-at='bench:on']) .p-seat { display: inline; }
+.scene-station :where([data-at='bench:under']) :is(.p-stand, .d-stand) { display: none; }
+.scene-station :where([data-at='bench:under']) :is(.p-floor, .d-sit) { display: inline; }
+.scene-station .obj.hop :is(.p-stand, .d-stand) { display: inline; }
+.scene-station .obj.hop :is(.p-seat, .p-floor, .d-sit) { display: none; }
+
+/* ---- Trenin içi ----
+   Vagonun arkasında, uzun pencereden görünür (ölçek 0,55). Küçükler pencereye uzansın diye kalkar
+   (kendi biriminde; sahnede bunun 0,55'i). Tren gidince ve durunca binenler de onunla gider:
+   .ride, trenin hareketini kendi biriminde (1 / 0,55 kat) yapar. */
+.scene-station .obj[data-at='train:in'] .ride { --travel: 1.81818; }
+.scene-station #obj-girl[data-at='train:in'] .lift { transform: translateY(-40px); }
+.scene-station #obj-dog[data-at='train:in'] .lift { transform: translateY(-48px); }
+.scene-station #obj-suitcase[data-at='train:in'] .lift { transform: translateY(-58px); }
+.scene-station #obj-ticket[data-at='train:in'] .lift { transform: translateY(-74px); }
+/* Bankın arkasındaki bilet ve bavul sırtlığın üstünden görünsün. */
+.scene-station #obj-ticket[data-at='bench:behind'] .lift { transform: translateY(-58px); }
+.scene-station #obj-suitcase[data-at='bench:behind'] .lift { transform: translateY(-28px); }
+
+/* ---- sit: ayaktaki çöker, yere oturur, sonra kalkar. Bankta oturan kalkıp yeniden "pat" diye oturur. ---- */
+.scene-station .obj.act-sit:not(.hop, [data-at='bench:on'], [data-at='bench:under'], #obj-girl:not([data-at])) .p-stand,
+.scene-station #obj-dog.act-sit:not(.hop, [data-at='bench:under']) .d-stand { display: inline; animation: station-sit-out 2.4s linear both; }
+.scene-station .obj.act-sit:not(.hop, [data-at='bench:on'], [data-at='bench:under'], #obj-girl:not([data-at])) .p-floor,
+.scene-station #obj-dog.act-sit:not(.hop, [data-at='bench:under']) .d-sit { display: inline; animation: station-sit-in 2.4s linear both; }
+.scene-station .obj.act-sit .actor { animation: station-sit 2.4s ease-in-out; }
+.scene-station .obj.act-sit:is([data-at='bench:on'], #obj-girl:not([data-at])):not(#obj-dog) .actor { animation: station-plop 2.4s ease-in-out; }
+.scene-station .obj.act-sit[data-at='bench:under'] .actor { animation: station-settle 2.4s ease-in-out; }
+@keyframes station-sit-out { 0%, 17% { opacity: 1; } 18%, 85% { opacity: 0; } 86%, 100% { opacity: 1; } }
+@keyframes station-sit-in { 0%, 17% { opacity: 0; } 18%, 85% { opacity: 1; } 86%, 100% { opacity: 0; } }
+@keyframes station-sit {
+  0%, 100% { transform: none; }
+  12% { transform: translateY(5px) scaleY(0.92); }
+  18% { transform: translateY(-4px); }
+  24% { transform: scale(1.06, 0.9); }
+  32%, 78% { transform: none; }
+  86% { transform: translateY(-8px); }
+  92% { transform: scaleY(0.96); }
+}
+@keyframes station-plop {
+  0%, 100% { transform: none; }
+  18% { transform: translateY(-26px); }
+  30% { transform: translateY(-26px); }
+  40% { transform: translateY(3px) scale(1.08, 0.88); }
+  50% { transform: scale(0.97, 1.03); }
+  58% { transform: none; }
+}
+@keyframes station-settle {
+  0%, 60%, 100% { transform: none; }
+  20% { transform: scale(1.06, 0.92); }
+  40% { transform: scale(0.97, 1.03); }
+}
+
+/* ---- wave: kalkık kol omuzdan sallanır; kadının mendili dalgalanır ---- */
+.scene-station .obj.act-wave .arm-rest { display: none; }
+.scene-station .obj.act-wave .arm-wave {
+  display: inline;
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: station-wave 0.24s ease-in-out 9 alternate;
+}
+.scene-station .obj.act-wave .hanky { transform-box: fill-box; transform-origin: 0% 0%; animation: station-flutter 0.12s ease-in-out infinite alternate; }
+@keyframes station-wave { from { transform: rotate(-16deg); } to { transform: rotate(18deg); } }
+@keyframes station-flutter { to { transform: skewY(14deg) scaleX(0.85); } }
+
+/* ---- wait: adam ayağını vurur, saatine bakar; köpek kuyruğunu sallar, başını yana eğer.
+   İkisinin başının üstünde de üç nokta teker teker belirir. ---- */
+.scene-station .obj.act-wait :is(.dots, .watch, .arm-watch) { display: inline; }
+.scene-station .obj.act-wait .p-stand .arm-l { display: none; }
+.scene-station .obj.act-wait .dots circle { transform-box: fill-box; transform-origin: 50% 50%; animation: station-dot 2.6s ease-out both; }
+.scene-station .obj.act-wait .dots circle:nth-child(2) { animation-delay: 0.35s; }
+.scene-station .obj.act-wait .dots circle:nth-child(3) { animation-delay: 0.7s; }
+@keyframes station-dot {
+  0%, 12% { opacity: 0; transform: translateY(8px) scale(0.4); }
+  22% { opacity: 1; transform: scale(1.2); }
+  28%, 80% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+.scene-station #obj-man.act-wait .tap { transform-box: fill-box; transform-origin: 0% 100%; animation: station-tap 0.26s ease-in-out 10 alternate; }
+.scene-station #obj-man.act-wait .p-stand .head { transform-box: fill-box; transform-origin: 50% 100%; animation: station-look 2.6s ease-in-out; }
+.scene-station #obj-man.act-wait .actor { animation: station-sigh 2.6s ease-in-out; }
+@keyframes station-tap { to { transform: rotate(-22deg); } }
+@keyframes station-look { 0%, 100% { transform: none; } 15%, 55% { transform: rotate(-14deg) translate(-3px, 3px); } 70% { transform: none; } }
+@keyframes station-sigh { 0%, 70%, 100% { transform: none; } 82% { transform: scaleY(0.96); } }
+.scene-station #obj-dog.act-wait .tail { transform-box: fill-box; transform-origin: 100% 100%; animation: station-wag 0.13s ease-in-out infinite alternate; }
+.scene-station #obj-dog.act-wait .dhead { transform-box: fill-box; transform-origin: 30% 80%; animation: station-tilt 2.6s ease-in-out; }
+@keyframes station-wag { from { transform: rotate(-16deg); } to { transform: rotate(18deg); } }
+@keyframes station-tilt { 0%, 100% { transform: none; } 20%, 45% { transform: rotate(-14deg); } 60%, 85% { transform: rotate(10deg); } }
+
+/* ---- open: bavulun kapağı sol menteşesinden kalkar; çorap, tişört ve külot fırlar, geri düşer, kapak kapanır ---- */
+.scene-station #obj-suitcase.act-open :is(.case-inside, .laundry) { display: inline; }
+.scene-station #obj-suitcase .case-lid { transform-box: fill-box; transform-origin: 0% 100%; }
+.scene-station #obj-suitcase.act-open .case-lid { animation: station-lid 2s ease-in-out; }
+.scene-station #obj-suitcase.act-open .case-inside { animation: station-inside 2s linear both; }
+.scene-station #obj-suitcase .laundry > g { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; }
+.scene-station #obj-suitcase.act-open .sock { animation: station-sock 2s ease-in-out both; }
+.scene-station #obj-suitcase.act-open .shirt { animation: station-shirt 2s ease-in-out both; }
+.scene-station #obj-suitcase.act-open .pants { animation: station-pants 2s ease-in-out both; }
+@keyframes station-lid {
+  0%, 100% { transform: none; }
+  12% { transform: rotate(-40deg); }
+  18%, 76% { transform: rotate(-32deg); }
+  86% { transform: rotate(2deg); }
+}
+@keyframes station-inside { 0%, 8% { opacity: 0; } 12%, 80% { opacity: 1; } 86%, 100% { opacity: 0; } }
+@keyframes station-sock {
+  0%, 12% { opacity: 0; transform: none; }
+  16% { opacity: 1; }
+  42% { transform: translate(-34px, -86px) rotate(-200deg); }
+  70% { opacity: 1; transform: translate(-6px, -6px) rotate(-340deg); }
+  76%, 100% { opacity: 0; transform: none; }
+}
+@keyframes station-shirt {
+  0%, 16% { opacity: 0; transform: none; }
+  20% { opacity: 1; }
+  46% { transform: translate(4px, -104px) rotate(24deg); }
+  72% { opacity: 1; transform: translateY(-4px) rotate(-8deg); }
+  78%, 100% { opacity: 0; transform: none; }
+}
+@keyframes station-pants {
+  0%, 20% { opacity: 0; transform: none; }
+  24% { opacity: 1; }
+  50% { transform: translate(38px, -80px) rotate(170deg); }
+  74% { opacity: 1; transform: translate(4px, -4px) rotate(350deg); }
+  80%, 100% { opacity: 0; transform: none; }
+}
+
+/* ---- ring: zil sallanır, saat titrer, yelkovan tam bir tur döner, ses halkaları yayılır ---- */
+.scene-station #obj-clock .clock-body { transform-box: view-box; transform-origin: 440px 228px; }
+.scene-station #obj-clock .min-hand { transform-box: view-box; transform-origin: 440px 188px; }
+.scene-station #obj-clock .bell { transform-box: fill-box; transform-origin: 50% 0%; }
+.scene-station #obj-clock.act-ring .clock-body { animation: station-shake 0.1s linear 18 alternate; }
+.scene-station #obj-clock.act-ring .bell { animation: station-bell 0.15s ease-in-out 12 alternate; }
+.scene-station #obj-clock.act-ring .min-hand { animation: station-tick 1.6s ease-in-out; }
+.scene-station #obj-clock.act-ring .ring-lines {
+  display: inline;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: station-ring-lines 0.45s ease-out 4;
+}
+@keyframes station-shake { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes station-bell { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+@keyframes station-tick { to { transform: rotate(360deg); } }
+@keyframes station-ring-lines { from { opacity: 1; transform: scale(0.8); } to { opacity: 0; transform: scale(1.25); } }
+
+/* ---- Tren ----
+   go: buhar çıkararak sağdan çıkar, soldan girip yerine döner (3 sn). Tekerlekler döner, biyel kolu döner.
+   stop: fren yapar; tekerleklerde kıvılcım, altından buhar fışkırır, öne silkinip durur (1,4 sn). */
+.scene-station #obj-train .wheel { transform-box: fill-box; transform-origin: 50% 50%; }
+.scene-station #obj-train .steam circle { transform-box: fill-box; transform-origin: 50% 50%; }
+.scene-station #obj-train.act-go .actor,
+.scene-station:has(#obj-train.act-go) .obj[data-at='train:in'] .ride { animation: station-go 3s linear; }
+.scene-station #obj-train.act-go .wheel { animation: station-roll 0.45s linear infinite; }
+.scene-station #obj-train.act-go .rod { animation: station-rod 0.45s linear infinite; }
+.scene-station #obj-train:is(.act-go, .act-stop) .steam-top { display: inline; }
+.scene-station #obj-train.act-go .steam-top circle { animation: station-puff 0.7s ease-out infinite both; }
+.scene-station #obj-train.act-go .steam-top circle:nth-child(2) { animation-delay: 0.23s; }
+.scene-station #obj-train.act-go .steam-top circle:nth-child(3) { animation-delay: 0.46s; }
+@keyframes station-go {
+  0% { transform: none; opacity: 1; animation-timing-function: ease-in; }
+  38% { transform: translateX(calc(570px * var(--travel, 1))); opacity: 1; }
+  38.1% { opacity: 0; }
+  39% { transform: translateX(calc(-1060px * var(--travel, 1))); opacity: 0; animation-timing-function: ease-out; }
+  39.1% { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes station-roll { to { transform: rotate(360deg); } }
+@keyframes station-rod {
+  0%, 100% { transform: translate(6px, 0); }
+  25% { transform: translate(0, 6px); }
+  50% { transform: translate(-6px, 0); }
+  75% { transform: translate(0, -6px); }
+}
+@keyframes station-puff {
+  0% { opacity: 0; transform: translateY(24px) scale(0.3); }
+  25% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(-46px, -26px) scale(1.4); }
+}
+
+.scene-station #obj-train.act-stop .actor,
+.scene-station:has(#obj-train.act-stop) .obj[data-at='train:in'] .ride { animation: station-stop 1.4s ease-in-out; }
+.scene-station #obj-train.act-stop .wheel { animation: station-roll 0.45s linear 1; }
+.scene-station #obj-train.act-stop :is(.sparks, .steam-low) { display: inline; }
+.scene-station #obj-train.act-stop .sparks { animation: station-sparks 1.4s linear both; }
+.scene-station #obj-train.act-stop .sparks path { transform-box: fill-box; transform-origin: 50% 100%; animation: station-flicker 0.1s steps(2) infinite; }
+.scene-station #obj-train.act-stop .steam-low circle { animation: station-whoosh 1.4s ease-out both; }
+.scene-station #obj-train.act-stop .steam-top circle { animation: station-whoosh 1.4s ease-out both; }
+@keyframes station-stop {
+  0% { transform: none; }
+  30% { transform: translateX(calc(30px * var(--travel, 1))); }
+  40% { transform: translateX(calc(34px * var(--travel, 1))) rotate(0.8deg); }
+  52% { transform: translateX(calc(31px * var(--travel, 1))) rotate(-0.4deg); }
+  64% { transform: translateX(calc(31px * var(--travel, 1))); }
+  100% { transform: none; }
+}
+@keyframes station-sparks { 0%, 6% { opacity: 0; } 10%, 40% { opacity: 1; } 48%, 100% { opacity: 0; } }
+@keyframes station-flicker { from { transform: scale(0.6); } to { transform: scale(1.25) rotate(20deg); } }
+@keyframes station-whoosh {
+  0%, 28% { opacity: 0; transform: scale(0.2); }
+  42% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-18px) scale(1.7); }
+}
+
+/* ---- fly: kuş çatıdan kalkıp istasyonun üstünde döner; bilet rüzgârda takla atarak uçup yerine düşer ---- */
+.scene-station #obj-bird.act-fly .actor { animation: station-bird 3.3s ease-in-out; }
+.scene-station #obj-bird.act-fly .wing { animation: flap 0.22s ease-in-out infinite alternate; }
+@keyframes station-bird {
+  0%, 100% { transform: none; }
+  25% { transform: translate(190px, -60px); }
+  50% { transform: translate(400px, -10px); }
+  75% { transform: translate(180px, 40px); }
+}
+.scene-station #obj-ticket.act-fly .actor { transform-origin: 50% 50%; animation: station-ticket 3.3s ease-in-out; }
+@keyframes station-ticket {
+  0% { transform: none; }
+  100% { transform: rotate(720deg); }
+  12% { transform: translate(14px, -50px) rotate(-30deg); }
+  32% { transform: translate(110px, -150px) rotate(160deg); }
+  52% { transform: translate(190px, -110px) rotate(340deg); }
+  72% { transform: translate(80px, -70px) rotate(500deg); }
+  90% { transform: translate(10px, -14px) rotate(700deg); }
+}

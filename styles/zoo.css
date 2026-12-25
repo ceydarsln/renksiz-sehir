@@ -1,0 +1,148 @@
+/* Hayvanat bahçesi sahnesine özel görünüş ve hareketler. Her kural .scene-zoo ile başlar. */
+
+/* Yalnız fiil sırasında görünen parçalar */
+.scene-zoo .obj .arm-eat, .scene-zoo .obj .leaf,
+.scene-zoo .obj .spray, .scene-zoo .obj .sbody { opacity: 0; }
+
+/* Havuzun içindeki nesne yarı batık. Top evindeyken (data-at yok) de yüzer; yürürken (hop) bütün görünür. */
+.scene-zoo .obj[data-at='pool:in'] .mood,
+.scene-zoo #obj-ball:not([data-at]):not(.hop) .mood { clip-path: inset(0 0 40% 0); }
+/* Muzun kutusu dokunma dairesiyle aşağı uzar; daha az kesilsin ki parmakları görünsün. */
+.scene-zoo #obj-banana[data-at='pool:in'] .mood { clip-path: inset(0 0 30% 0); }
+
+/* Kuş direkten havalanır, gökte bir tur atıp geri konar. */
+.scene-zoo #obj-bird.act-fly .actor { animation: zoo-bird-fly 3.3s ease-in-out; }
+.scene-zoo #obj-bird.act-fly .wing { animation: zoo-flap 0.22s ease-in-out infinite alternate; transform-origin: 50% 50%; }
+@keyframes zoo-bird-fly {
+  0%, 100% { transform: none; }
+  25% { transform: translate(110px, -170px); }
+  50% { transform: translate(270px, -130px); }
+  75% { transform: translate(120px, -60px); }
+}
+@keyframes zoo-flap { to { transform: scaleY(-0.6); } }
+
+/* Zürafa: boynu ağaca doğru uzanır, başı yaprağı kemirir, ağzındaki dal küçülerek biter. */
+.scene-zoo #obj-giraffe .neck { transform-box: view-box; transform-origin: 335px 356px; }
+.scene-zoo #obj-giraffe.act-eat .neck { animation: zoo-reach 2.2s ease-in-out; }
+@keyframes zoo-reach {
+  0%, 100% { transform: none; }
+  20%, 80% { transform: rotate(-7deg); }
+}
+.scene-zoo #obj-giraffe .ghead { transform-box: fill-box; transform-origin: 75% 70%; }
+.scene-zoo #obj-giraffe.act-eat .ghead { animation: zoo-chew 0.25s ease-in-out 0.45s 6 alternate; }
+@keyframes zoo-chew { to { transform: rotate(7deg); } }
+.scene-zoo #obj-giraffe .leaf { transform-box: fill-box; transform-origin: 100% 50%; }
+.scene-zoo #obj-giraffe.act-eat .leaf { animation: zoo-leaf 2.2s ease-in-out; }
+@keyframes zoo-leaf {
+  0%, 18% { opacity: 0; transform: none; }
+  28% { opacity: 1; transform: none; }
+  72% { opacity: 1; transform: scale(0.5); }
+  84%, 100% { opacity: 0; transform: scale(0.1); }
+}
+
+/* Fil: hortumu havuza daldırır, çeker, sonra kaldırıp sırtına su fışkırtır. Gövde ve sırt yerinde kalır. */
+.scene-zoo #obj-elephant .trunk { transform-box: view-box; transform-origin: 784px 420px; }
+.scene-zoo #obj-elephant.act-drink .trunk { animation: zoo-trunk 2s ease-in-out; }
+@keyframes zoo-trunk {
+  0%, 100% { transform: none; }
+  18% { transform: rotate(16deg) scale(1.22); }
+  28% { transform: rotate(13deg) scale(1.18); }
+  38% { transform: rotate(16deg) scale(1.22); }
+  56%, 84% { transform: rotate(125deg); }
+}
+.scene-zoo #obj-elephant.act-drink .spray { animation: zoo-spray 2s linear; }
+.scene-zoo #obj-elephant.act-drink .spray path { stroke-dasharray: 10 8; animation: zoo-squirt 0.3s linear infinite; }
+@keyframes zoo-spray {
+  0%, 55% { opacity: 0; }
+  60%, 84% { opacity: 1; }
+  94%, 100% { opacity: 0; }
+}
+@keyframes zoo-squirt { to { stroke-dashoffset: -18; } }
+
+/* Zebra: sağa dörtnala koşar, döner, geri gelir, yine döner. Bacaklar adım atar, gövde sıçrar. */
+.scene-zoo #obj-zebra.act-run .actor { animation: zoo-run 2.4s ease-in-out; }
+@keyframes zoo-run {
+  0%, 100% { transform: none; }
+  40% { transform: translateX(105px); }
+  48% { transform: translateX(105px) scaleX(-1); }
+  88% { transform: translateX(0) scaleX(-1); }
+  96% { transform: none; }
+}
+.scene-zoo #obj-zebra .gallop { transform-box: fill-box; transform-origin: 50% 100%; }
+.scene-zoo #obj-zebra.act-run .gallop { animation: zoo-gallop 0.2s ease-in-out 12 alternate; }
+@keyframes zoo-gallop { to { transform: translateY(-8px) rotate(-3deg); } }
+.scene-zoo #obj-zebra .leg-f, .scene-zoo #obj-zebra .leg-b { transform-box: fill-box; transform-origin: 50% 0%; }
+.scene-zoo #obj-zebra.act-run .leg-f { animation: zoo-stride 0.2s ease-in-out 12 alternate; }
+.scene-zoo #obj-zebra.act-run .leg-b { animation: zoo-stride 0.2s ease-in-out 12 alternate-reverse; }
+@keyframes zoo-stride {
+  from { transform: rotate(-22deg); }
+  to { transform: rotate(22deg); }
+}
+
+/* Maymun tırmanır: kolları sırayla yukarı uzanır, basamak basamak çıkar, sonra kayarak iner. */
+.scene-zoo #obj-monkey .arm-l { transform-box: fill-box; transform-origin: 85% 5%; }
+.scene-zoo #obj-monkey .arm-r { transform-box: fill-box; transform-origin: 15% 5%; }
+.scene-zoo #obj-monkey.act-climb .actor { animation: zoo-climb 2.8s ease-in-out; }
+.scene-zoo #obj-monkey.act-climb .arm-l { animation: zoo-reach-l 2.8s ease-in-out; }
+.scene-zoo #obj-monkey.act-climb .arm-r { animation: zoo-reach-r 2.8s ease-in-out; }
+@keyframes zoo-climb {
+  0%, 100% { transform: none; }
+  12% { transform: translateY(-14px); }
+  24% { transform: translateY(-28px); }
+  36% { transform: translateY(-42px); }
+  48%, 58% { transform: translateY(-56px); }
+  82% { transform: translateY(0); }
+  90% { transform: translateY(-6px); }
+}
+@keyframes zoo-reach-l {
+  0%, 100% { transform: none; }
+  6%, 30% { transform: translateY(-9px) rotate(165deg); }
+  18%, 42% { transform: rotate(60deg); }
+  54%, 80% { transform: translateY(-9px) rotate(170deg); }
+  92% { transform: none; }
+}
+@keyframes zoo-reach-r {
+  0%, 100% { transform: none; }
+  6%, 30% { transform: rotate(-60deg); }
+  18%, 42% { transform: translateY(-9px) rotate(-165deg); }
+  54%, 80% { transform: translateY(-9px) rotate(-170deg); }
+  92% { transform: none; }
+}
+
+/* Maymun yer: elinde soyulmuş bir muz belirir, üç ısırıkta biter, başı çiğner. */
+.scene-zoo #obj-monkey.act-eat .arm-r { animation: zoo-hide 2.2s ease-in-out; }
+.scene-zoo #obj-monkey.act-eat .arm-eat { animation: zoo-show 2.2s ease-in-out; }
+.scene-zoo #obj-monkey .fruit { transform-box: fill-box; transform-origin: 100% 100%; }
+.scene-zoo #obj-monkey.act-eat .fruit { animation: zoo-bite 2.2s ease-out; }
+.scene-zoo #obj-monkey .head { transform-box: fill-box; transform-origin: 50% 100%; }
+.scene-zoo #obj-monkey.act-eat .head { animation: zoo-munch 0.22s ease-in-out 0.45s 6 alternate; }
+@keyframes zoo-bite {
+  0%, 24% { transform: none; }
+  30%, 44% { transform: scale(0.7); }
+  50%, 64% { transform: scale(0.45); }
+  70%, 100% { transform: scale(0.15); }
+}
+@keyframes zoo-munch { to { transform: translateY(2px) rotate(4deg); } }
+
+/* Yılan tırmanır: kıvrımı açılır, S çizip kıvrılarak yukarı süzülür, geri iner, yine kıvrılır. */
+.scene-zoo #obj-snake.act-climb .coil { animation: zoo-hide 2.8s ease-in-out; }
+.scene-zoo #obj-snake .sbody { transform-box: fill-box; transform-origin: 50% 100%; }
+.scene-zoo #obj-snake.act-climb .sbody { animation: zoo-show 2.8s ease-in-out, zoo-wiggle 0.35s ease-in-out 8 alternate; }
+.scene-zoo #obj-snake.act-climb .actor { animation: zoo-slither 2.8s ease-in-out; }
+@keyframes zoo-slither {
+  0%, 100% { transform: none; }
+  45%, 55% { transform: translateY(-70px); }
+}
+@keyframes zoo-wiggle {
+  from { transform: skewX(-9deg); }
+  to { transform: skewX(9deg); }
+}
+
+@keyframes zoo-hide {
+  0%, 100% { opacity: 1; }
+  8%, 90% { opacity: 0; }
+}
+@keyframes zoo-show {
+  0%, 100% { opacity: 0; }
+  8%, 90% { opacity: 1; }
+}

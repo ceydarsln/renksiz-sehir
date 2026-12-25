@@ -1,0 +1,195 @@
+/* Yuva: Oyun parkı. Her kural .scene-playground ile başlar; anahtar kare adları playground- ile. */
+
+/* ---- Saklı parçalar: yalnızca bir fiil sırasında ya da bir yerdeyken görünür ---- */
+.scene-playground :is(.splash, .frisbee, .caught, .ripple, .drops) { display: none; }
+.scene-playground :is(.arm-l, .arm-r) { transform-box: view-box; }
+
+/* ---- Çocukların duruşu ----
+   Kız evinde (salıncakta) oturur. Kaydırağın, salıncağın ya da tahterevallinin üstündeyken ikisi de
+   oturur; başka her yerde ve yol boyunca (hop) ayaktadır. */
+.scene-playground .p-sit { display: none; }
+.scene-playground #obj-girl:not([data-at]):not(.hop) .p-sit,
+.scene-playground :is(#obj-girl, #obj-boy):is([data-at='slide:on'], [data-at='swing:on'], [data-at='seesaw:on']):not(.hop) .p-sit { display: inline; }
+.scene-playground #obj-girl:not([data-at]):not(.hop) .p-stand,
+.scene-playground :is(#obj-girl, #obj-boy):is([data-at='slide:on'], [data-at='swing:on'], [data-at='seesaw:on']):not(.hop) .p-stand { display: none; }
+
+/* Birikintide duranın ayağında su halkası; top evinde (birikintide) de. */
+.scene-playground .obj[data-at='puddle:in'] .ripple,
+.scene-playground #obj-ball:not([data-at]) .ripple { display: inline; }
+
+/* ---- Binenler: "ride" grubu ----
+   Sahne açılırken (instant) geçiş yok; sonra tahterevallinin devrilmesi ve ezilip düzelme yumuşak. */
+.scene-playground .ride { transition: transform 0.55s ease-in; }
+.scene-playground.instant :is(.ride, .plank) { transition: none; }
+
+/* ---- Tahterevalli: boşken sol ucu yerde; biri binince ağırlığıyla sağa devrilir ----
+   Binen, oturağın yukarıdaki yerine (seesaw:on) oturur, sonra oturakla birlikte iner:
+   sahnede (12.8, 87.7) birim, kendi biriminde / 0,6 (seesaw:on ölçeği). */
+.scene-playground .plank { transform-origin: 824px 326px; transform: rotate(-22deg); transition: transform 0.55s ease-in; }
+.scene-playground:has(.obj[data-at='seesaw:on']) .plank { transform: rotate(22deg); }
+.scene-playground .obj[data-at='seesaw:on'] .ride { transform: translate(21.3px, 146.2px); }
+/* Altındaki, inen tahtanın altında yassılaşır; binen inince eski hâline döner. */
+.scene-playground:has(.obj[data-at='seesaw:on']) .obj[data-at='seesaw:under'] .ride {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scale(1.25, 0.55);
+}
+
+/* ---- fly: uçurtma rüzgârda süzülür ---- */
+.scene-playground #obj-kite.act-fly .actor { animation: playground-kite 3.3s ease-in-out; }
+@keyframes playground-kite {
+  30% { transform: translate(-130px, -31px) rotate(-9deg); }
+  72% { transform: translate(42px, 22px) rotate(8deg); }
+}
+
+/* ---- shine: güneş parlayınca birikinti ışıldar ---- */
+.scene-playground #obj-sun.act-shine ~ #obj-puddle .glint { animation: playground-glint 0.5s ease-in-out 4 alternate; }
+@keyframes playground-glint { to { stroke: #ffffff; stroke-width: 9px; } }
+
+/* ---- play: boş yerde döne döne zıplar ---- */
+.scene-playground .obj.act-play .actor { animation: playground-play 0.6s 5; }
+@keyframes playground-play {
+  40% { transform: translateY(-36px) rotate(-14deg); }
+  80% { transform: rotate(9deg); }
+}
+
+/* play kaydırağın tepesinde: oluk boyunca kayar, aşağıda bekler, oluktan tırmanıp geri çıkar.
+   Kedi evinde (ölçek 1), çocuklar kaydırağın üstünde (ölçek 0,75: aynı yol / 0,75).
+   Çocuk "push" derse de kendini iterek kayar. */
+.scene-playground #obj-cat:not([data-at]).act-play .actor { animation: playground-slide 3s ease-in-out; }
+.scene-playground :is(#obj-girl, #obj-boy)[data-at='slide:on'].act-play .actor,
+.scene-playground #obj-boy[data-at='slide:on'].act-push .actor { animation: playground-slide-kid 3s ease-in-out; }
+@keyframes playground-slide {
+  0%, 100% { transform: none; }
+  8%, 92% { transform: translate(24px, 1px); }
+  13%, 87% { transform: translate(55px, 32px) rotate(25deg); }
+  17%, 83% { transform: translate(68px, 63px) rotate(30deg); }
+  21%, 78% { transform: translate(85px, 99px) rotate(30deg); }
+  25%, 73% { transform: translate(105px, 134px) rotate(25deg); }
+  29%, 68% { transform: translate(128px, 160px) rotate(16deg); }
+  34%, 62% { transform: translate(163px, 175px); }
+  40%, 56% { transform: translate(184px, 175px); }
+  47% { transform: translate(184px, 160px); }
+}
+@keyframes playground-slide-kid {
+  0%, 100% { transform: none; }
+  8%, 92% { transform: translate(32px, 1px); }
+  13%, 87% { transform: translate(73px, 43px) rotate(18deg); }
+  17%, 83% { transform: translate(91px, 84px) rotate(22deg); }
+  21%, 78% { transform: translate(113px, 132px) rotate(22deg); }
+  25%, 73% { transform: translate(140px, 179px) rotate(18deg); }
+  29%, 68% { transform: translate(171px, 213px) rotate(12deg); }
+  34%, 62% { transform: translate(217px, 233px); }
+  40%, 56% { transform: translate(245px, 233px); }
+  47% { transform: translate(245px, 213px); }
+}
+
+/* ---- Salıncak ----
+   Kız evinde "play" derse, çocuk evinden (arkasından) iterse, salıncaktaki biri oynar ya da kendini
+   iterse oturak üst çubuktan (534, 155) sallanır; üstündeki herkes de onunla birlikte.
+   Binenlerin dönme noktası kendi biriminde: ayak + (0, -164) / 0,8 (swing:on ölçeği). */
+.scene-playground :is(#obj-girl:not([data-at]), .obj[data-at='swing:on']).act-play .actor,
+.scene-playground #obj-boy:is([data-at='swing:on'], [data-at='seesaw:on']).act-push .actor { animation: none; }
+.scene-playground #obj-swing .ropes,
+.scene-playground #obj-girl:not([data-at]) .ride { transform-origin: 534px 155px; }
+.scene-playground #obj-boy[data-at='swing:on'] .ride { transform-origin: 454px 174px; }
+.scene-playground #obj-dog[data-at='swing:on'] .ride { transform-origin: 205px 313px; }
+.scene-playground #obj-cat[data-at='swing:on'] .ride { transform-origin: 205px -45px; }
+.scene-playground #obj-ball[data-at='swing:on'] .ride { transform-origin: 777px 329px; }
+.scene-playground:has(#obj-boy:not([data-at]).act-push, #obj-boy[data-at='swing:on'].act-push)
+  :is(#obj-swing .ropes, #obj-girl:not([data-at]) .ride, .obj[data-at='swing:on'] .ride) { animation: playground-swing 1.2s ease-in-out 2; }
+.scene-playground:has(#obj-girl:not([data-at]).act-play, .obj[data-at='swing:on'].act-play)
+  :is(#obj-swing .ropes, #obj-girl:not([data-at]) .ride, .obj[data-at='swing:on'] .ride) { animation: playground-swing 1.5s ease-in-out 2; }
+@keyframes playground-swing {
+  25% { transform: rotate(-17deg); }
+  75% { transform: rotate(12deg); }
+}
+
+/* ---- Tahterevallide play: tahta iner kalkar, üstündekiler oturakla birlikte ---- */
+.scene-playground .obj[data-at='seesaw:on']:is(.act-play, .act-push) .actor { animation: none; }
+.scene-playground:has(.obj[data-at='seesaw:on']:is(.act-play, .act-push)) .plank { animation: playground-tilt 1.5s ease-in-out 2; }
+.scene-playground:has(.obj[data-at='seesaw:on']:is(.act-play, .act-push)) .obj[data-at='seesaw:on'] .ride { animation: playground-ride 1.5s ease-in-out 2; }
+@keyframes playground-tilt {
+  0%, 100% { transform: rotate(22deg); }
+  50% { transform: rotate(-22deg); }
+}
+@keyframes playground-ride {
+  0%, 100% { transform: translate(21.3px, 146.2px); }
+  50% { transform: none; }
+}
+
+/* ---- push: çocuk iki kolla öne iter. Evinde salıncağı iter; başka yerde boşluğu itip sendeler ---- */
+.scene-playground #obj-boy.act-push .actor { animation: playground-push 1.2s ease-in-out 2; }
+.scene-playground #obj-boy:is([data-at='slide:under'], [data-at='seesaw:under'], [data-at='sandbox:in'], [data-at='puddle:in']).act-push .actor {
+  animation: playground-stumble 2.4s ease-in-out;
+}
+.scene-playground #obj-boy.act-push .arm-r { animation: playground-push-r 1.2s ease-in-out 2; }
+.scene-playground #obj-boy.act-push .arm-l { animation: playground-push-l 1.2s ease-in-out 2; }
+@keyframes playground-push {
+  22% { transform: rotate(14deg); }
+  43% { transform: rotate(-8deg); }
+}
+@keyframes playground-stumble {
+  0%, 100% { transform: none; }
+  14% { transform: rotate(14deg); }
+  30% { transform: translateX(22px) rotate(28deg); }
+  40% { transform: translateX(30px) rotate(10deg); }
+  52% { transform: translateX(26px) rotate(-6deg); }
+  64% { transform: translateX(12px) rotate(4deg); }
+}
+@keyframes playground-push-r { 15%, 35% { transform: rotate(-45deg); } }
+@keyframes playground-push-l { 15%, 35% { transform: rotate(-150deg); } }
+
+/* ---- jump: kollar havada zıplar; birikintide su sıçrar (kalkarken ve inerken) ---- */
+.scene-playground #obj-boy.act-jump .arm-r { animation: playground-arms-up-r 1s ease-out; }
+.scene-playground #obj-boy.act-jump .arm-l { animation: playground-arms-up-l 1s ease-out; }
+@keyframes playground-arms-up-r { 30%, 70% { transform: rotate(-110deg); } }
+@keyframes playground-arms-up-l { 30%, 70% { transform: rotate(110deg); } }
+.scene-playground .obj[data-at='puddle:in']:is(.act-jump, .act-dig) .splash { display: inline; animation: playground-splash 0.65s 2; }
+.scene-playground #obj-boy[data-at='puddle:in'].act-jump .ripple { animation: playground-ripple 1s; }
+/* Birikintide oynayan ya da sıçrayan havadayken halkası suda kalmaz: oyun boyunca görünmez. */
+.scene-playground .obj[data-at='puddle:in']:is(.act-play, .act-catch, .act-push) .ripple { display: none; }
+@keyframes playground-splash { to { transform: translateY(-43px); opacity: 0; } }
+@keyframes playground-ripple { 20%, 70% { opacity: 0; } }
+
+/* ---- dig: köpek kumu arkasına (sağa) atar; birikintide kum yerine su sıçrar ---- */
+.scene-playground #obj-dog.act-dig .sand circle { animation-name: playground-kick; }
+.scene-playground #obj-dog[data-at='puddle:in'] .sand { display: none; }
+@keyframes playground-kick {
+  0% { transform: none; opacity: 1; }
+  100% { transform: translate(70px, -40px); opacity: 0; }
+}
+
+/* ---- throw: kız sol kolunu göğsünün önüne çekip frizbiyi ters elle köpeğe doğru (sola) fırlatır ---- */
+.scene-playground #obj-girl.act-throw .frisbee { display: inline; animation: playground-throw 2.1s ease-out both; }
+.scene-playground #obj-girl.act-throw .arm-l { animation: playground-throw-arm 2.1s ease-in-out; }
+@keyframes playground-throw-arm {
+  0%, 70%, 100% { transform: none; }
+  30% { transform: rotate(-160deg); }
+  42% { transform: rotate(40deg); }
+}
+@keyframes playground-throw {
+  0% { transform: none; }
+  30% { transform: translate(46px, 2px) rotate(10deg); }
+  42% { transform: translate(4px, -16px) rotate(-10deg); }
+  70% { transform: translate(-260px, -170px) rotate(-20deg); opacity: 1; }
+  94%, 100% { transform: translate(-590px, 250px) rotate(10deg); opacity: 0; }
+}
+
+/* ---- catch: köpek çömelir, sıçrar, sağ üstten gelen frizbiyi ağzıyla kapar ---- */
+.scene-playground #obj-dog.act-catch .caught { display: inline; animation: playground-catch 1.8s both; }
+.scene-playground #obj-dog.act-catch .actor { animation: playground-leap 1.8s ease-in-out; }
+@keyframes playground-catch {
+  from { transform: translate(330px, -132px); }
+  46%, 92% { transform: none; opacity: 1; }
+  100% { transform: none; opacity: 0; }
+}
+@keyframes playground-leap {
+  15% { transform: translateY(4px) scaleY(0.9); }
+  45% { transform: translate(35px, -86px) rotate(8deg); }
+  75% { transform: scaleY(0.94); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-playground :is(.ride, .plank) { transition: none; }
+}

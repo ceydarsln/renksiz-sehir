@@ -1,0 +1,121 @@
+/* Çiftlik sahnesine özel görünüş ve hareketler. Her kural .scene-farm ile başlar. */
+
+/* ---- Koşma: at ve köpek dörtnala gider, döner, geri gelir (2,4 sn) ---- */
+.scene-farm #obj-horse .leg,
+.scene-farm #obj-dog g > rect { transform-box: fill-box; transform-origin: 50% 0; }
+.scene-farm #obj-horse .dust { opacity: 0; }
+
+/* At sola, kapıdan dışarı çıkar; dışarıda döner ve ahıra geri girer. */
+.scene-farm #obj-horse.act-run .actor { animation: farm-horse-run 2.4s ease-in-out; }
+.scene-farm #obj-horse.act-run .gallop { animation: farm-gallop 0.3s ease-in-out infinite alternate; }
+.scene-farm #obj-horse.act-run .leg.a { animation: farm-leg 0.3s ease-in-out infinite alternate; }
+.scene-farm #obj-horse.act-run .leg.b { animation: farm-leg 0.3s ease-in-out -0.3s infinite alternate; }
+.scene-farm #obj-horse.act-run .dust { animation: farm-dust 2.4s ease-out; }
+@keyframes farm-horse-run {
+  0% { transform: translateX(0) scaleX(1); }
+  40% { transform: translateX(-172px) scaleX(1); }
+  48% { transform: translateX(-172px) scaleX(-1); }
+  88% { transform: translateX(0) scaleX(-1); }
+  96%, 100% { transform: translateX(0) scaleX(1); }
+}
+
+@keyframes farm-gallop { to { transform: translateY(-7px); } }
+@keyframes farm-leg {
+  from { transform: rotate(-26deg); }
+  to { transform: rotate(26deg); }
+}
+@keyframes farm-dust {
+  0%, 100% { opacity: 0; }
+  10%, 85% { opacity: 0.9; }
+}
+
+/* Köpek sağa koşar. Ahırın içindeyken ve ağacın altındayken önce döner, sola koşar
+   (ahırda kapıdan dışarı çıksın, ağaçta sahnenin kenarına çarpmasın). */
+.scene-farm #obj-dog.act-run .actor { animation: farm-dog-run 2.4s ease-in-out; }
+.scene-farm #obj-dog[data-at='barn:in'].act-run .actor,
+.scene-farm #obj-dog[data-at='tree:under'].act-run .actor { animation-name: farm-dog-run-left; }
+.scene-farm #obj-dog.act-run g > rect { animation: farm-leg 0.26s ease-in-out infinite alternate; }
+.scene-farm #obj-dog.act-run g > rect:nth-child(even) { animation-delay: -0.26s; }
+@keyframes farm-dog-run {
+  0% { transform: translateX(0) scaleX(1); }
+  40% { transform: translateX(150px) scaleX(1); }
+  48% { transform: translateX(150px) scaleX(-1); }
+  88% { transform: translateX(0) scaleX(-1); }
+  96%, 100% { transform: translateX(0) scaleX(1); }
+}
+@keyframes farm-dog-run-left {
+  0% { transform: translateX(0) scaleX(1); }
+  8% { transform: translateX(0) scaleX(-1); }
+  48% { transform: translateX(-150px) scaleX(-1); }
+  56% { transform: translateX(-150px) scaleX(1); }
+  96%, 100% { transform: translateX(0) scaleX(1); }
+}
+
+/* ---- Tavuk yer: öne eğilip üç kez gagalar, her gagada bir yem kaybolur ---- */
+.scene-farm #obj-chicken .grain { opacity: 0; }
+.scene-farm #obj-chicken.act-eat .grain { opacity: 1; }
+.scene-farm #obj-chicken .hen { transform-box: fill-box; transform-origin: 60% 100%; }
+.scene-farm #obj-chicken.act-eat .hen { animation: farm-peck 2.2s ease-in-out; }
+.scene-farm #obj-chicken.act-eat .grain circle { animation: farm-gone 0.15s ease-in var(--d) forwards; }
+@keyframes farm-peck {
+  0%, 100% { transform: none; }
+  16%, 41%, 66% { transform: rotate(50deg); }
+  28%, 53% { transform: rotate(10deg); }
+  80% { transform: rotate(-4deg); }
+}
+@keyframes farm-gone { to { opacity: 0; transform: translateY(-5px); } }
+
+/* ---- İnek yer: başını çimene eğer, koparır, ağzında otla kalkıp çiğner ---- */
+.scene-farm #obj-cow .head { transform-box: fill-box; transform-origin: 80% 30%; }
+.scene-farm #obj-cow .bite { opacity: 0; }
+.scene-farm #obj-cow.act-eat .head { animation: farm-graze 2.2s ease-in-out; }
+.scene-farm #obj-cow.act-eat .bite { animation: farm-bite 2.2s linear; }
+@keyframes farm-graze {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  22% { transform: translateY(8px) rotate(-34deg); }
+  30% { transform: translateY(8px) rotate(-27deg); }
+  38% { transform: translateY(8px) rotate(-34deg); }
+  46% { transform: translateY(8px) rotate(-27deg); }
+  56% { transform: translateY(8px) rotate(-34deg); }
+  70%, 82% { transform: translateY(0) rotate(-3deg); }
+  76%, 88% { transform: translateY(0) rotate(1deg); }
+}
+@keyframes farm-bite {
+  0%, 34% { opacity: 0; }
+  40%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---- Domuz kazar: burnunu çamura sokar (genel dig), çamur öne ve yukarı sıçrar ---- */
+.scene-farm #obj-pig.act-dig .actor { animation: farm-root 0.2s ease-in-out 8 alternate; transform-origin: 30% 100%; }
+.scene-farm #obj-pig .sand circle { transform-box: fill-box; transform-origin: 50% 50%; }
+.scene-farm #obj-pig.act-dig .sand circle { animation: farm-mud 0.55s ease-out infinite; animation-delay: var(--d); }
+@keyframes farm-root { to { transform: rotate(8deg) translateY(2px); } }
+@keyframes farm-mud {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 1; }
+  45% { transform: translate(var(--dx), -46px) scale(1.2); opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 1.8), -4px) scale(1); opacity: 0; }
+}
+
+/* ---- Havuç büyür: yaprakları uzar, havuç topraktan yükselir, sonra yerine oturur ---- */
+.scene-farm #obj-carrot.act-grow .actor { animation: none; }
+.scene-farm #obj-carrot .sprout,
+.scene-farm #obj-carrot .leaves { transform-box: fill-box; transform-origin: 50% 100%; }
+.scene-farm #obj-carrot.act-grow .sprout { animation: farm-sprout 1.6s ease-in-out; }
+.scene-farm #obj-carrot.act-grow .leaves { animation: farm-leaves 1.6s ease-in-out; }
+@keyframes farm-sprout {
+  0%, 100% { transform: none; }
+  30%, 66% { transform: translateY(-24px); }
+  82% { transform: translateY(2px); }
+}
+@keyframes farm-leaves {
+  0%, 100% { transform: none; }
+  28% { transform: scale(1.3, 1.5); }
+  42% { transform: scale(1.25, 1.42) rotate(-7deg); }
+  56% { transform: scale(1.3, 1.48) rotate(7deg); }
+  70% { transform: scale(1.2, 1.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-farm #obj-horse.act-run .gallop, .scene-farm #obj-horse.act-run .leg, .scene-farm #obj-dog.act-run g > rect { animation: none; }
+}

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Renksiz Şehir</title>
+    <meta name="description" content="Kelimelerini kaybetmiş bir şehre İngilizce kelimelerle renk geri getir." />
+    <meta name="theme-color" content="#f6f4ef" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Renksiz Şehir" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles/farm.css" />
+    <link rel="stylesheet" href="styles/zoo.css" />
+    <link rel="stylesheet" href="styles/street.css" />
+    <link rel="stylesheet" href="styles/school.css" />
+    <link rel="stylesheet" href="styles/bedroom.css" />
+    <link rel="stylesheet" href="styles/snow.css" />
+    <link rel="stylesheet" href="styles/camp.css" />
+    <link rel="stylesheet" href="styles/market.css" />
+    <link rel="stylesheet" href="styles/party.css" />
+    <link rel="stylesheet" href="styles/bathroom.css" />
+    <link rel="stylesheet" href="styles/underwater.css" />
+    <link rel="stylesheet" href="styles/playground.css" />
+    <link rel="stylesheet" href="styles/station.css" />
+    <link rel="stylesheet" href="styles/space.css" />
+    <link rel="stylesheet" href="styles/theatre.css" />
+    <link rel="stylesheet" href="styles/cinema.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <svg viewBox="0 0 46 40" width="42" height="37" aria-hidden="true">
+          <path d="M2 35V17L11 9L20 17V35" fill="#df6745"/><path d="M15 35V10L24 2L33 10V35" fill="#288778"/><path d="M30 35V20L37 13L44 20V35" fill="#f2ad36"/>
+          <path d="M6 21h4m-4 6h4m10-13h7m-7 6h7m7 4h5" stroke="#fff7dc" stroke-width="3.5"/>
+          <path d="M21 35v-6a3 3 0 0 1 6 0v6M1 36h44" fill="#233f42" stroke="#233f42" stroke-width="2.2"/>
+        </svg>Renksiz Şehir
+      </div>
+      <nav class="districts" aria-label="Semtler">
+        <a href="#kelimeler" id="to-words"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V8l6-4 6 4v12M15 11l3-2 4 3v8M1 20h22M7 20v-6h4v6M8 9h2"/></svg>Kelimeler</a>
+        <a href="#tiyatro" id="to-theatre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2zM3 5q6 0 9 3 3-3 9-3M9 7q-1 6-6 7 4 1 4 6M15 7q1 6 6 7-4 1-4 6"/></svg>Deyim Tiyatrosu<span id="due-dot" hidden></span></a>
+        <a href="#sinema" id="to-cinema"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v11H3zM3 9 2 5l17-3 1 4zM7 4l3 4m3-5 3 4M10 12l5 2.5-5 2.5z"/></svg>Sinema</a>
+      </nav>
+      <button type="button" class="install" id="install" hidden>Uygulamayı yükle</button>
+    </header>
+    <main id="theatre" hidden></main>
+    <main id="cinema" hidden></main>
+    <nav class="places" id="places" aria-label="Yerler"></nav>
+
+    <p class="coach" id="coach" aria-live="polite"></p>
+
+    <div class="stage">
+      <main id="scene" class="scene"></main>
+      <button type="button" class="pan-btn pan-left" id="pan-left" data-dir="-1" aria-label="Sola bak" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        <span class="pan-dot" hidden></span>
+      </button>
+      <button type="button" class="pan-btn pan-right" id="pan-right" data-dir="1" aria-label="Sağa bak" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        <span class="pan-dot" hidden></span>
+      </button>
+    </div>
+
+    <div class="tray" id="tray" role="group" aria-label="Bildiğin kelimeler: dokun, cümleye eklensin" hidden></div>
+
+    <form class="say" id="say" autocomplete="off">
+      <button type="button" class="mic" id="mic" aria-label="Sesle söyle" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+      </button>
+      <input id="text" type="text" lang="en" placeholder="İngilizce söyle ya da yaz" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="İngilizce kelime" />
+      <button type="submit" class="go" aria-label="Gönder">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+      </button>
+    </form>
+
+    <aside class="dev" id="dev" hidden>
+      <strong>Zaman makinesi</strong>
+      <span id="dev-day"></span>
+      <button type="button" data-days="1">+1 gün</button>
+      <button type="button" data-days="7">+1 hafta</button>
+      <button type="button" data-reset>Sıfırla</button>
+      <span class="dev-list" id="dev-list"></span>
+    </aside>
+
+    <!-- Hazır olmayan bir sahne yuvasını denemek için: ?slot=party (sözlük ve sahneler yüklenmeden önce ayarlanır) -->
+    <script type="module">globalThis.RS_DEV_SLOTS = new URLSearchParams(location.search).getAll('slot');</script>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

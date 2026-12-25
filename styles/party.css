@@ -1,0 +1,144 @@
+/* Yuva: Doğum günü. Her kural .scene-party ile başlar; anahtar kare adları party- ile.
+   Fiil sırasında görünen parçalar display:none ile gizli (opacity değil): gizliyken nesnenin
+   kutusunu (etiketin ve balonun yerini) şişirmesinler. Fiil sınıfı gelince görünürler. */
+
+/* ---- Gizli parçalar; fiil sırasında görünenler ---- */
+.scene-party :is(.arms-clap, .arms-up, .mouth-o, .notes, .puff, .horn, .toy, .confetti, .flame, .smoke, .relight) { display: none; }
+.scene-party :is(.act-clap, .act-dance) .arms-rest,
+.scene-party :is(.act-blow, .act-sing) .mouth-smile { display: none; }
+.scene-party .act-clap .arms-clap,
+.scene-party .act-dance:not(.act-clap) .arms-up,
+.scene-party :is(.act-blow, .act-sing) .mouth-o,
+.scene-party .act-sing .notes,
+.scene-party .act-blow :is(.puff, .horn),
+.scene-party .act-open :is(.toy, .confetti),
+.scene-party #obj-candle:is([data-hold='burn'], .act-burn) .flame { display: inline; }
+
+/* ---- dance: çocuklar kollarını sallar; kedi, köpek ve oyuncak ayı da sallanıp zıplar ---- */
+.scene-party .act-dance .actor { animation: party-dance 0.6s ease-in-out 4; }
+.scene-party .act-dance :is(.wave-l, .paw-r) { animation: party-wave 0.3s ease-in-out 8 alternate; }
+.scene-party .act-dance :is(.wave-r, .paw-l) { animation: party-wave 0.3s ease-in-out 8 alternate-reverse; }
+@keyframes party-dance {
+  0%, 50%, 100% { transform: none; }
+  25% { transform: translate(-5px, -12px) rotate(-9deg); }
+  75% { transform: translate(5px, -12px) rotate(9deg); }
+}
+@keyframes party-wave { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+
+/* ---- clap: eller göğsün önünde dört kez buluşur, her buluşmada küçük bir patlama ---- */
+.scene-party .act-clap .actor { animation: party-bob 0.45s ease-in-out 4; }
+.scene-party .act-clap .clap-l { animation: party-clap-l 0.45s ease-in-out 4; }
+.scene-party .act-clap .clap-r { animation: party-clap-r 0.45s ease-in-out 4; }
+.scene-party .act-clap .claps { animation: party-flash 0.45s 4; }
+@keyframes party-bob { 50% { transform: translateY(-4px); } }
+@keyframes party-clap-l { 0%, 100% { transform: translateX(-11px); } 45%, 60% { transform: none; } }
+@keyframes party-clap-r { 0%, 100% { transform: translateX(11px); } 45%, 60% { transform: none; } }
+@keyframes party-flash { 0%, 40%, 80%, 100% { opacity: 0; } 52% { opacity: 1; } }
+
+/* ---- sing: çocuklar sallanır, ağız açılıp kapanır; köpek başını kaldırıp ulur; notalar yükselir ---- */
+.scene-party .act-sing .actor { animation: party-sway 0.6s ease-in-out 4; }
+.scene-party #obj-dog.act-sing .actor { animation: party-howl 2.4s ease-in-out; }
+.scene-party .act-sing .mouth-o { transform-box: fill-box; transform-origin: center; animation: party-mouth 0.3s ease-in-out 8 alternate; }
+.scene-party .note { transform-box: fill-box; transform-origin: center; }
+.scene-party .act-sing .note { animation: party-note 1.2s ease-out 2 both; }
+.scene-party .act-sing .note:nth-child(2) { animation-delay: 0.4s; }
+.scene-party .act-sing .note:nth-child(3) { animation-delay: 0.8s; }
+@keyframes party-sway { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+@keyframes party-howl { 0%, 100% { transform: none; } 15%, 85% { transform: rotate(-8deg); } }
+@keyframes party-mouth { from { transform: scale(0.6); } to { transform: scale(1.1); } }
+@keyframes party-note {
+  0% { opacity: 0; transform: translate(0, 10px); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(8px, -40px) rotate(12deg); }
+}
+
+/* ---- blow: kız mumu üfler (rüzgâr çizgileri alevin dibine akar), oğlan düdüğünü öttürür ---- */
+.scene-party #obj-girl.act-blow .actor { animation: party-lean 2.4s ease-in-out; }
+.scene-party .act-blow .gust { stroke-dasharray: 30 110; animation: party-gust 1s linear 2 both; }
+.scene-party .act-blow .gust.g2 { animation-delay: 0.15s; }
+.scene-party .act-blow .gust.g3 { animation-delay: 0.3s; }
+.scene-party .act-blow .puff-cloud { transform-box: fill-box; transform-origin: 0 50%; animation: party-puff 0.5s ease-out 4; }
+.scene-party #obj-boy.act-blow .horn-tube { transform-box: fill-box; transform-origin: 100% 50%; animation: party-horn 0.8s ease-in-out 3; }
+@keyframes party-lean { 0%, 100% { transform: none; } 15%, 70% { transform: translate(5px, -3px); } }
+@keyframes party-gust { from { stroke-dashoffset: 30; } to { stroke-dashoffset: -105; } }
+@keyframes party-puff {
+  0% { opacity: 0; transform: scale(0.4); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(18px, -8px) scale(1.3); }
+}
+@keyframes party-horn { 0%, 100% { transform: scaleX(0.15); } 35%, 70% { transform: scaleX(1); } }
+
+/* ---- burn ve mumun alevi: "burn" hatırlandıkça mum yanık kalır, hafifçe titrer ---- */
+.scene-party .flame { transform-box: fill-box; transform-origin: 50% 100%; }
+.scene-party #obj-candle[data-hold='burn'] .flame { animation: party-flicker 0.9s ease-in-out infinite alternate; }
+.scene-party #obj-candle.act-burn .flame { animation: party-flare 0.25s ease-in-out 8 alternate; }
+@keyframes party-flicker { to { transform: scale(0.94, 1.06) skewX(-3deg); } }
+@keyframes party-flare { from { transform: scale(1.1, 1.2); } to { transform: scale(0.9, 1.4) skewX(-6deg); } }
+
+/* Kız üfleyince (sahnedeki başka bir nesnenin fiili, bu yüzden :has) alev rüzgârla sağa yatar, söner,
+   duman tüter; sonra şakacı mum "pıt" diye yeniden yanar. Mum yanmıyorsa söndürülecek alev yoktur. */
+.scene-party:has(#obj-girl.act-blow) #obj-candle .flame { animation: party-out 2.4s ease-in-out; }
+.scene-party:has(#obj-girl.act-blow) #obj-candle:is([data-hold='burn'], .act-burn) :is(.smoke, .relight) { display: inline; }
+.scene-party:has(#obj-girl.act-blow) #obj-candle .smoke path { animation: party-smoke 2.4s ease-out both; }
+.scene-party:has(#obj-girl.act-blow) #obj-candle .smoke path + path { animation-name: party-smoke-2; }
+.scene-party:has(#obj-girl.act-blow) #obj-candle .relight { transform-box: fill-box; transform-origin: center; animation: party-relight 2.4s ease-out both; }
+@keyframes party-out {
+  0%, 18% { transform: none; opacity: 1; }
+  30% { transform: skewX(-28deg) scale(0.85, 0.7); opacity: 1; }
+  38%, 76% { transform: scale(0.1); opacity: 0; }
+  84% { transform: scale(1.35); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+/* Bekleme anahtar karelerde (animation-delay değil): duman alev söndükten sonra çıkar. */
+@keyframes party-smoke {
+  0%, 34% { opacity: 0; transform: none; }
+  44% { opacity: 0.9; }
+  78%, 100% { opacity: 0; transform: translate(6px, -34px); }
+}
+@keyframes party-smoke-2 {
+  0%, 42% { opacity: 0; transform: none; }
+  52% { opacity: 0.9; }
+  84%, 100% { opacity: 0; transform: translate(-4px, -30px); }
+}
+@keyframes party-relight {
+  0%, 78% { opacity: 0; transform: scale(0.5); }
+  86% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+
+/* ---- fly: balon ipiyle birlikte yükselip süzülür, sonra yerine sallanarak döner ---- */
+.scene-party #obj-balloon.act-fly .actor { animation: party-fly 3.3s ease-in-out; }
+@keyframes party-fly {
+  0%, 100% { transform: none; }
+  30% { transform: translate(40px, -90px) rotate(8deg); }
+  55% { transform: translate(-30px, -110px) rotate(-6deg); }
+  80% { transform: translate(10px, -30px) rotate(3deg); }
+  90% { transform: translate(0, 8px); }
+}
+
+/* ---- open: hediyenin kapağı yana kalkar, yaylı yıldız oyuncak fırlar, konfeti saçılır ---- */
+.scene-party #obj-present.act-open .lid { transform-box: fill-box; transform-origin: 0 100%; animation: party-lid 2.2s ease-out; }
+.scene-party #obj-present.act-open .toy { transform-box: fill-box; transform-origin: 50% 100%; animation: party-toy 2.2s ease-out both; }
+.scene-party #obj-present.act-open .confetti > * { animation: party-confetti 1.2s ease-out 0.3s both; }
+@keyframes party-lid {
+  0%, 100% { transform: none; }
+  12% { transform: translate(-24px, -26px) rotate(-30deg); }
+  24%, 80% { transform: translate(-58px, 12px) rotate(-14deg); }
+}
+@keyframes party-toy {
+  0%, 12% { transform: scaleY(0); }
+  26% { transform: scaleY(1.12); }
+  34% { transform: scaleY(0.9); }
+  42%, 76% { transform: none; }
+  90%, 100% { transform: scaleY(0); }
+}
+@keyframes party-confetti {
+  0% { opacity: 0; transform: none; }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-party .obj .actor,
+  .scene-party .obj .actor * { animation: none !important; }
+}

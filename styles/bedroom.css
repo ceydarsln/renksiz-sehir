@@ -1,0 +1,208 @@
+/* Oda sahnesine özel görünüş ve hareketler. Her kural .scene-bedroom ile başlar. */
+
+/* ---- "in": yorganın / kutunun kenarının altı kesilir (kesme çizgileri bedroom.js IN_CLIPS) ---- */
+.scene-bedroom #obj-cat[data-at='bed:in'] .mood,
+.scene-bedroom #obj-cat[data-at='box:in'] .mood { clip-path: url(#bedroom-in-cat); }
+.scene-bedroom #obj-ball[data-at='bed:in'] .mood,
+.scene-bedroom #obj-ball[data-at='box:in'] .mood { clip-path: url(#bedroom-in-ball); }
+.scene-bedroom #obj-book[data-at='bed:in'] .mood,
+.scene-bedroom #obj-book[data-at='box:in'] .mood { clip-path: url(#bedroom-in-book); }
+.scene-bedroom #obj-bear[data-at='bed:in'] .mood,
+.scene-bedroom #obj-bear[data-at='box:in'] .mood { clip-path: url(#bedroom-in-bear); }
+
+/* ---- Ay parlar: hale büyür, ışınlar belirip döner ---- */
+.scene-bedroom #obj-moon .halo,
+.scene-bedroom #obj-moon .rays { opacity: 0; }
+.scene-bedroom #obj-moon .halo { transform-box: fill-box; transform-origin: 50% 50%; }
+.scene-bedroom #obj-moon.act-shine .rays { animation: bedroom-moon-rays 2s ease-in-out; }
+.scene-bedroom #obj-moon.act-shine .halo { animation: bedroom-moon-halo 2s ease-in-out; }
+@keyframes bedroom-moon-rays {
+  0% { opacity: 0; transform: none; }
+  25%, 75% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(45deg); }
+}
+@keyframes bedroom-moon-halo {
+  0% { opacity: 0; transform: scale(0.7); }
+  40% { opacity: 1; transform: scale(1.06); }
+  70% { opacity: 1; transform: scale(0.96); }
+  100% { opacity: 0; transform: none; }
+}
+
+/* ---- Yıldız parlar: göz kırpar, çevresinde ışıltı çakar ---- */
+.scene-bedroom #obj-star .star-body,
+.scene-bedroom #obj-star .sparkle { transform-box: fill-box; transform-origin: 50% 50%; }
+.scene-bedroom #obj-star .sparkle,
+.scene-bedroom #obj-star .trail { opacity: 0; }
+.scene-bedroom #obj-star.act-shine .actor { animation: none; }
+.scene-bedroom #obj-star.act-shine .star-body { animation: bedroom-twinkle 2s ease-in-out; }
+.scene-bedroom #obj-star.act-shine .sparkle { animation: bedroom-sparkle 0.66s ease-in-out 3; }
+@keyframes bedroom-twinkle {
+  0%, 100% { transform: none; }
+  15% { transform: scale(1.35) rotate(15deg); }
+  30% { transform: scale(0.9); }
+  45% { transform: scale(1.3) rotate(-15deg); }
+  60% { transform: scale(0.95); }
+  75% { transform: scale(1.25) rotate(10deg); }
+}
+@keyframes bedroom-sparkle {
+  0% { opacity: 0; transform: scale(0.6); }
+  50% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+
+/* ---- Yıldız düşer: kuyruklu yıldız olup pencerenin dibine doğru kayar, söner, sonra yerinde belirir ---- */
+.scene-bedroom #obj-star.act-fall .actor { animation: bedroom-star-fall 2s ease-in-out; }
+.scene-bedroom #obj-star.act-fall .star-body { animation: bedroom-star-spin 2s ease-in-out; }
+.scene-bedroom #obj-star.act-fall .trail { animation: bedroom-star-trail 2s linear; }
+@keyframes bedroom-star-fall {
+  0% { transform: none; opacity: 1; }
+  12% { transform: translate(3px, -8px); }
+  30% { transform: translate(-18px, 30px); }
+  48% { transform: translate(-48px, 75px); opacity: 1; }
+  62% { transform: translate(-75px, 112px); opacity: 0; }
+  63%, 72% { transform: none; opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes bedroom-star-spin {
+  0% { transform: none; }
+  12% { transform: rotate(-10deg); }
+  62% { transform: rotate(-300deg); }
+  63%, 72% { transform: scale(0.3); }
+  90% { transform: scale(1.15); }
+  100% { transform: none; }
+}
+@keyframes bedroom-star-trail {
+  0%, 12% { opacity: 0; }
+  22%, 50% { opacity: 1; }
+  62%, 100% { opacity: 0; }
+}
+
+/* ---- Pencere açılır: kanatlar içeri döner (ortadan yana), perdeler esintiyle salınır ---- */
+.scene-bedroom #obj-window.act-open .opened { animation: bedroom-window-open 1.2s ease-out; transform-origin: 50% 50%; }
+@keyframes bedroom-window-open {
+  0% { transform: scaleX(0.72); }
+  55% { transform: scaleX(1.04); }
+  100% { transform: none; }
+}
+.scene-bedroom #obj-window .curtain { transform-box: fill-box; transform-origin: 50% 0%; }
+.scene-bedroom #obj-window.act-open .curtain-l { animation: bedroom-curtain-l 0.65s ease-in-out 2 alternate; }
+.scene-bedroom #obj-window.act-open .curtain-r { animation: bedroom-curtain-r 0.65s ease-in-out 2 alternate; }
+.scene-bedroom #obj-window[data-hold='open'] .curtain-l { animation: bedroom-curtain-l 2.4s ease-in-out infinite alternate; }
+.scene-bedroom #obj-window[data-hold='open'] .curtain-r { animation: bedroom-curtain-r 2.4s ease-in-out infinite alternate; }
+@keyframes bedroom-curtain-l { to { transform: skewX(-6deg); } }
+@keyframes bedroom-curtain-r { to { transform: skewX(6deg); } }
+
+/* ---- Kapı açılır: kanat menteşeye (sağa) doğru döner, koridor ışığı yere vurur ---- */
+.scene-bedroom #obj-door .panel { transform-box: fill-box; transform-origin: 100% 50%; }
+.scene-bedroom #obj-door .spill { opacity: 0; }
+.scene-bedroom #obj-door.act-open .panel { animation: bedroom-door-swing 1.3s ease-in-out; }
+.scene-bedroom #obj-door.act-open .spill { animation: bedroom-door-light 1.3s ease-in-out; }
+@keyframes bedroom-door-swing {
+  0%, 100% { transform: none; }
+  30%, 72% { transform: scaleX(0.16); }
+}
+@keyframes bedroom-door-light {
+  0%, 100% { opacity: 0; }
+  30%, 72% { opacity: 1; }
+}
+
+/* ---- Saat çalar: sallanır, tokmak zillere vurur, ses halkaları çıkar ---- */
+.scene-bedroom #obj-clock .ringlines { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+.scene-bedroom #obj-clock .hammer { transform-box: fill-box; transform-origin: 50% 100%; }
+.scene-bedroom #obj-clock.act-ring .actor { animation: bedroom-clock-shake 0.16s linear 10; }
+.scene-bedroom #obj-clock.act-ring .hammer { animation: bedroom-clock-hammer 0.06s linear 26 alternate; }
+.scene-bedroom #obj-clock.act-ring .ringlines { animation: bedroom-clock-lines 0.4s ease-out 4; }
+@keyframes bedroom-clock-shake {
+  0%, 100% { transform: none; }
+  25% { transform: rotate(-6deg) translateY(-2px); }
+  75% { transform: rotate(6deg) translateY(-2px); }
+}
+@keyframes bedroom-clock-hammer {
+  from { transform: rotate(-32deg); }
+  to { transform: rotate(32deg); }
+}
+@keyframes bedroom-clock-lines {
+  0% { opacity: 0; transform: scale(0.8); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+
+/* ---- Lamba parlar: yanar (kısa bir titreme), "shine" hatırlandıkça yanık kalır ---- */
+.scene-bedroom #obj-lamp .light,
+.scene-bedroom #obj-lamp .bulb,
+.scene-bedroom #obj-lamp .shade-on { opacity: 0; transition: opacity 0.4s; }
+.scene-bedroom #obj-lamp[data-hold='shine'] .light,
+.scene-bedroom #obj-lamp[data-hold='shine'] .bulb,
+.scene-bedroom #obj-lamp[data-hold='shine'] .shade-on { opacity: 1; }
+.scene-bedroom #obj-lamp.act-shine .actor { animation: bedroom-lamp-click 0.5s ease-out; }
+.scene-bedroom #obj-lamp.act-shine .light,
+.scene-bedroom #obj-lamp.act-shine .bulb,
+.scene-bedroom #obj-lamp.act-shine .shade-on { animation: bedroom-lamp-on 2s ease-in-out; }
+.scene-bedroom #obj-lamp[data-hold='shine'].act-shine .light,
+.scene-bedroom #obj-lamp[data-hold='shine'].act-shine .bulb,
+.scene-bedroom #obj-lamp[data-hold='shine'].act-shine .shade-on { animation-name: bedroom-lamp-stay; }
+@keyframes bedroom-lamp-click { 30% { transform: scale(0.97, 1.03); } }
+@keyframes bedroom-lamp-on {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  12% { opacity: 0.3; }
+  18%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes bedroom-lamp-stay {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  12% { opacity: 0.3; }
+  18%, 100% { opacity: 1; }
+}
+
+/* ---- Bebek ağlar: gözler sıkılır, ağız açılır, gözyaşları damlar, başı sarsılır ---- */
+.scene-bedroom #obj-baby .cry-face,
+.scene-bedroom #obj-baby .tears { opacity: 0; }
+.scene-bedroom #obj-baby.act-cry .eyes-open,
+.scene-bedroom #obj-baby.act-cry .smile { opacity: 0; }
+.scene-bedroom #obj-baby.act-cry .cry-face,
+.scene-bedroom #obj-baby.act-cry .tears { opacity: 1; }
+.scene-bedroom #obj-baby.act-cry .tears path { animation: bedroom-tear 0.55s ease-in infinite; animation-delay: var(--d); }
+.scene-bedroom #obj-baby.act-cry .actor { animation: bedroom-sob 0.28s ease-in-out 7 alternate; }
+@keyframes bedroom-tear {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(16px); opacity: 0; }
+}
+@keyframes bedroom-sob {
+  from { transform: rotate(-2.5deg); }
+  to { transform: rotate(2.5deg); }
+}
+
+/* ---- Ayı düşer: sağa devrilir, bir sekip yatar, sonra doğrulur ---- */
+.scene-bedroom #obj-bear.act-fall .actor { animation: bedroom-topple 2s ease-in-out; transform-origin: 100% 100%; }
+@keyframes bedroom-topple {
+  0%, 100% { transform: none; }
+  12% { transform: rotate(-8deg); }
+  35% { transform: rotate(84deg); }
+  44% { transform: rotate(74deg); }
+  52%, 74% { transform: rotate(84deg); }
+  90% { transform: rotate(-6deg); }
+}
+
+/* ---- Kitap açılır: kapak sırtın etrafında sola döner, sayfalar görünür, sonra kapanır ---- */
+.scene-bedroom #obj-book .cover { transform-box: fill-box; transform-origin: 0% 50%; }
+.scene-bedroom #obj-book .inside { opacity: 0; transform-box: fill-box; transform-origin: 100% 50%; }
+.scene-bedroom #obj-book.act-open .cover { animation: bedroom-book-cover 1.3s ease-in-out; }
+.scene-bedroom #obj-book.act-open .inside { animation: bedroom-book-inside 1.3s ease-in-out; }
+@keyframes bedroom-book-cover {
+  0%, 100% { transform: none; }
+  18%, 82% { transform: scaleX(0); }
+}
+@keyframes bedroom-book-inside {
+  0%, 17% { opacity: 0; transform: scaleX(0); }
+  18% { opacity: 1; transform: scaleX(0); }
+  34%, 66% { opacity: 1; transform: none; }
+  82% { opacity: 1; transform: scaleX(0); }
+  83%, 100% { opacity: 0; transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-bedroom #obj-window[data-hold='open'] .curtain-l,
+  .scene-bedroom #obj-window[data-hold='open'] .curtain-r { animation: none; }
+}

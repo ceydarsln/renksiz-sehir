@@ -1,0 +1,305 @@
+/* Banyo sahnesine özel görünüş ve hareketler. Her kural .scene-bathroom ile başlar; anahtar kare adları bathroom- ile. */
+
+/* ---- Fiil sırasında görünen parçalar: varsayılan olarak gizli ---- */
+.scene-bathroom #obj-window .steam,
+.scene-bathroom #obj-mirror .sweep,
+.scene-bathroom #obj-mirror .sparkle,
+.scene-bathroom #obj-door .spill,
+.scene-bathroom #obj-toothbrush .tooth,
+.scene-bathroom #obj-toothbrush .foam,
+.scene-bathroom #obj-baby .shampoo,
+.scene-bathroom #obj-baby .splash,
+.scene-bathroom #obj-bubble .pop,
+.scene-bathroom #obj-cat .drip,
+.scene-bathroom #obj-cat .tongue,
+.scene-bathroom #obj-cat .clean { opacity: 0; }
+
+/* Dönen, büyüyen parçalar kendi kutularına göre */
+.scene-bathroom #obj-towel .cloth,
+.scene-bathroom #obj-baby .arms,
+.scene-bathroom #obj-baby .shampoo,
+.scene-bathroom #obj-cat .paw,
+.scene-bathroom #obj-toothbrush .brushbody { transform-box: fill-box; transform-origin: 50% 100%; }
+.scene-bathroom #obj-toothbrush .tooth,
+.scene-bathroom #obj-toothbrush .ting,
+.scene-bathroom #obj-toothbrush .foam circle,
+.scene-bathroom #obj-mirror .sparkle path,
+.scene-bathroom #obj-cat .clean path,
+.scene-bathroom #obj-bubble .b,
+.scene-bathroom #obj-soap.act-fall .actor { transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* ---- "in": bardağın ağzının altı kesilir (kesme çizgileri bathroom.js CUP_CLIPS) ---- */
+.scene-bathroom #obj-duck[data-at='cup:in'] .mood { clip-path: url(#bathroom-cup-duck); }
+.scene-bathroom #obj-soap[data-at='cup:in'] .mood { clip-path: url(#bathroom-cup-soap); }
+.scene-bathroom #obj-ball[data-at='cup:in'] .mood { clip-path: url(#bathroom-cup-ball); }
+.scene-bathroom #obj-toothbrush[data-at='cup:in'] .mood { clip-path: url(#bathroom-cup-toothbrush); }
+.scene-bathroom #obj-cat[data-at='cup:in'] .mood { clip-path: url(#bathroom-cup-cat); }
+/* Sabun ince: küvette ve bardakta köpüğün / ağzın üstünde yüzsün */
+.scene-bathroom #obj-soap[data-at='bath:in'] .float { transform: translateY(-16px); }
+.scene-bathroom #obj-soap[data-at='cup:in'] .float { transform: translateY(-10px); }
+/* Küvete giren kedi ıslanır: tüylerinden damlalar süzülür */
+.scene-bathroom #obj-cat[data-at='bath:in'] .drip { opacity: 1; }
+.scene-bathroom #obj-cat[data-at='bath:in'] .drip path { animation: bathroom-drip 0.9s ease-in infinite; animation-delay: var(--d); }
+@keyframes bathroom-drip {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(16px); opacity: 0; }
+}
+
+/* ---- Pencere açılır: kanatlar içeri döner; açık kalınca küvetin buharı dışarı süzülür ---- */
+.scene-bathroom #obj-window.act-open .opened { animation: bathroom-window-open 1.2s ease-out; transform-origin: 50% 50%; }
+@keyframes bathroom-window-open {
+  0% { transform: scaleX(0.72); }
+  55% { transform: scaleX(1.04); }
+  100% { transform: none; }
+}
+.scene-bathroom #obj-window[data-hold='open'] .steam,
+.scene-bathroom #obj-window.act-open .steam { opacity: 1; }
+.scene-bathroom #obj-window[data-hold='open'] .steam path,
+.scene-bathroom #obj-window.act-open .steam path { animation: bathroom-steam 2.4s ease-out infinite both; animation-delay: var(--d); }
+@keyframes bathroom-steam {
+  0% { transform: translateY(18px); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(-46px); opacity: 0; }
+}
+
+/* ---- Ayna parlar: buğu kalkar, camdan ışık geçer, köşelerde pırıltı; sonra yeniden buğulanır ---- */
+.scene-bathroom #obj-mirror .fog { transition: opacity 0.5s; }
+.scene-bathroom #obj-mirror.act-shine .actor { animation: none; }
+.scene-bathroom #obj-mirror.act-shine .fog { animation: bathroom-defog 2s ease-in-out; }
+.scene-bathroom #obj-mirror.act-shine .sweep { animation: bathroom-sweep 2s ease-in-out; }
+.scene-bathroom #obj-mirror.act-shine .sparkle { opacity: 1; }
+.scene-bathroom #obj-mirror.act-shine .sparkle path { animation: bathroom-twinkle 0.66s ease-in-out 3 both; animation-delay: var(--d); }
+@keyframes bathroom-defog {
+  0% { opacity: 1; }
+  18%, 82% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes bathroom-sweep {
+  0%, 15% { transform: translateX(-40px); opacity: 0; }
+  25% { opacity: 0.9; }
+  65% { transform: translateX(170px); opacity: 0.9; }
+  75%, 100% { transform: translateX(200px); opacity: 0; }
+}
+@keyframes bathroom-twinkle {
+  0% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.25) rotate(45deg); }
+  100% { opacity: 0; transform: scale(0.3) rotate(90deg); }
+}
+/* "shine" hatırlandıkça ayna temiz kalır, arada bir pırıldar */
+.scene-bathroom #obj-mirror[data-hold='shine'] .fog { opacity: 0; }
+.scene-bathroom #obj-mirror[data-hold='shine'].act-shine .fog { animation: none; }
+.scene-bathroom #obj-mirror[data-hold='shine'] .sparkle { opacity: 1; }
+.scene-bathroom #obj-mirror[data-hold='shine']:not(.act-shine) .sparkle path { animation: bathroom-glint 3.2s ease-in-out infinite both; animation-delay: var(--d); }
+@keyframes bathroom-glint {
+  0%, 70%, 100% { opacity: 0; transform: scale(0.3); }
+  82% { opacity: 1; transform: scale(1.1) rotate(45deg); }
+}
+
+/* ---- Kapı açılır: kanat menteşeye (sola) doğru döner, koridor ışığı yere vurur ---- */
+.scene-bathroom #obj-door .panel { transform-box: fill-box; transform-origin: 0% 50%; }
+.scene-bathroom #obj-door.act-open .panel { animation: bathroom-door-swing 1.3s ease-in-out; }
+.scene-bathroom #obj-door.act-open .spill { animation: bathroom-door-light 1.3s ease-in-out; }
+@keyframes bathroom-door-swing {
+  0%, 100% { transform: none; }
+  30%, 72% { transform: scaleX(0.16); }
+}
+@keyframes bathroom-door-light {
+  0%, 100% { opacity: 0; }
+  30%, 72% { opacity: 1; }
+}
+
+/* ---- Havlu düşer: askıdan kayar, yere yığılır, söner ve askıda yeniden belirir ---- */
+.scene-bathroom #obj-towel.act-fall .cloth { animation: bathroom-towel-fall 2s ease-in-out; }
+@keyframes bathroom-towel-fall {
+  0% { transform: none; opacity: 1; }
+  10% { transform: translateY(8px) rotate(-2deg); }
+  34% { transform: translateY(126px) rotate(3deg); animation-timing-function: ease-out; }
+  44% { transform: translateY(126px) scale(1.18, 0.3); }
+  50% { transform: translateY(126px) scale(1.1, 0.36); }
+  72% { transform: translateY(126px) scale(1.1, 0.36); opacity: 1; }
+  80% { transform: translateY(126px) scale(1.1, 0.36); opacity: 0; }
+  81% { transform: none; opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* ---- Sabun düşer: kayar, takla atıp yere iner, seker, söner ve yerinde belirir ---- */
+.scene-bathroom #obj-soap.act-fall .actor { animation: bathroom-soap-fall 2s ease-in; }
+@keyframes bathroom-soap-fall {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  10% { transform: translate(-3px, -4px) rotate(-14deg); }
+  20% { transform: translate(-18px, -16px) rotate(-50deg); animation-timing-function: ease-in; }
+  45% { transform: translate(-42px, 166px) rotate(-360deg); animation-timing-function: ease-out; }
+  52% { transform: translate(-48px, 150px) rotate(-360deg); animation-timing-function: ease-in; }
+  58% { transform: translate(-52px, 166px) rotate(-360deg); }
+  74% { transform: translate(-52px, 166px) rotate(-360deg); opacity: 1; }
+  82% { transform: translate(-52px, 166px) rotate(-360deg); opacity: 0; }
+  83% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  100% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+}
+/* Yerdeyken düşecek yer yok: kayıp fırıl fırıl döner, geri kayar */
+.scene-bathroom #obj-soap[data-at='bath:under'].act-fall .actor,
+.scene-bathroom #obj-soap[data-at='door:behind'].act-fall .actor { animation: bathroom-soap-skid 2s ease-in-out; }
+@keyframes bathroom-soap-skid {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  12% { transform: translate(4px, -12px) rotate(20deg); }
+  24% { transform: translate(-4px, 0) rotate(-30deg); }
+  55% { transform: translate(-70px, 0) rotate(-200deg); }
+  82% { transform: translate(-8px, 0) rotate(-350deg); }
+  100% { transform: translate(0, 0) rotate(-360deg); }
+}
+
+/* ---- Diş fırçası fırçalar: bardaktan çıkar, küçük dişi köpükle ovar, diş parlar ---- */
+.scene-bathroom #obj-toothbrush.act-brush .actor { animation: bathroom-brush-lift 2.4s ease-in-out; }
+.scene-bathroom #obj-toothbrush.act-brush .brushbody { animation: bathroom-scrub 0.16s ease-in-out 0.4s 10 alternate; }
+.scene-bathroom #obj-toothbrush.act-brush .tooth { animation: bathroom-tooth 2.4s ease-in-out; }
+.scene-bathroom #obj-toothbrush.act-brush .ting { animation: bathroom-ting 2.4s ease-in-out; }
+.scene-bathroom #obj-toothbrush.act-brush .foam { opacity: 1; }
+.scene-bathroom #obj-toothbrush.act-brush .foam circle { animation: bathroom-foam 0.6s ease-out 0.4s 3 both; animation-delay: calc(0.4s + var(--d)); }
+@keyframes bathroom-brush-lift {
+  0%, 100% { transform: none; }
+  14%, 84% { transform: translateY(-36px); }
+}
+@keyframes bathroom-scrub {
+  from { transform: translateX(-6px) rotate(-8deg); }
+  to { transform: translateX(8px) rotate(8deg); }
+}
+@keyframes bathroom-tooth {
+  0%, 10% { opacity: 0; transform: scale(0.3); }
+  20% { opacity: 1; transform: scale(1.1); }
+  26%, 84% { opacity: 1; transform: none; }
+  94%, 100% { opacity: 0; transform: scale(0.6); }
+}
+@keyframes bathroom-ting {
+  0%, 66% { opacity: 0; transform: scale(0.3); }
+  74% { opacity: 1; transform: scale(1.4) rotate(45deg); }
+  86%, 100% { opacity: 0; transform: scale(0.5) rotate(90deg); }
+}
+@keyframes bathroom-foam {
+  0% { opacity: 0; transform: scale(0.3); }
+  40% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: translate(6px, -14px) scale(0.6); }
+}
+
+/* ---- Bebek yıkanır: kollarını kaldırıp başını ovar, şampuan köpüğü kabarır, sonunda su sıçrar ---- */
+.scene-bathroom #obj-baby .arms { transform: translateY(80px); }
+.scene-bathroom #obj-baby.act-wash .eyes-open { opacity: 0; }
+.scene-bathroom #obj-baby.act-wash .eyes-closed { opacity: 1; }
+.scene-bathroom #obj-baby.act-wash .actor { animation: bathroom-wiggle 0.65s ease-in-out 4 alternate; }
+.scene-bathroom #obj-baby.act-wash .arms { animation: bathroom-scrub-head 2.6s ease-in-out; }
+.scene-bathroom #obj-baby.act-wash .shampoo { animation: bathroom-shampoo 2.6s ease-in-out; }
+.scene-bathroom #obj-baby.act-wash .splash { opacity: 1; }
+.scene-bathroom #obj-baby.act-wash .splash path { animation: bathroom-splash 2.6s ease-out; }
+@keyframes bathroom-wiggle {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(2deg); }
+}
+@keyframes bathroom-scrub-head {
+  0% { transform: translateY(80px); }
+  14% { transform: none; }
+  22% { transform: translate(-4px, 2px) rotate(-5deg); }
+  30% { transform: translate(4px, -2px) rotate(5deg); }
+  38% { transform: translate(-4px, 2px) rotate(-5deg); }
+  46% { transform: translate(4px, -2px) rotate(5deg); }
+  54% { transform: translate(-4px, 2px) rotate(-5deg); }
+  62% { transform: translate(4px, -2px) rotate(5deg); }
+  72% { transform: none; }
+  88%, 100% { transform: translateY(80px); }
+}
+@keyframes bathroom-shampoo {
+  0%, 12% { opacity: 0; transform: scale(0.2); }
+  40% { opacity: 1; transform: scale(1.12); }
+  50%, 74% { opacity: 1; transform: none; }
+  90%, 100% { opacity: 0; transform: translateY(18px) scale(0.7); }
+}
+@keyframes bathroom-splash {
+  0%, 74% { opacity: 0; transform: none; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)); }
+}
+
+/* ---- Kedi yıkanır: patisini yalar, yüzünü siler, gözleri keyifle kapalı; sonunda pırıl pırıl ---- */
+.scene-bathroom #obj-cat.act-wash .eyes-open { opacity: 0; }
+.scene-bathroom #obj-cat.act-wash .eyes-closed { opacity: 1; }
+.scene-bathroom #obj-cat.act-wash .actor { animation: bathroom-lick-bob 0.32s ease-in-out 0.3s 6 alternate; }
+.scene-bathroom #obj-cat.act-wash .paw { animation: bathroom-paw 2.6s ease-in-out; }
+.scene-bathroom #obj-cat.act-wash .tongue { animation: bathroom-tongue 2.6s steps(1, end); }
+.scene-bathroom #obj-cat.act-wash .clean { opacity: 1; }
+.scene-bathroom #obj-cat.act-wash .clean path { animation: bathroom-clean 2.6s ease-out; }
+@keyframes bathroom-lick-bob {
+  from { transform: none; }
+  to { transform: rotate(-3deg); }
+}
+@keyframes bathroom-paw {
+  0%, 100% { transform: none; }
+  10% { transform: translate(-6px, -9px) rotate(-22deg); }
+  18% { transform: translate(-6px, -6px) rotate(-18deg); }
+  26% { transform: translate(-6px, -9px) rotate(-22deg); }
+  34% { transform: translate(-6px, -6px) rotate(-18deg); }
+  44% { transform: translate(-12px, -22px) rotate(-38deg); }
+  52% { transform: translate(-5px, -9px) rotate(-22deg); }
+  60% { transform: translate(-12px, -22px) rotate(-38deg); }
+  68% { transform: translate(-5px, -9px) rotate(-22deg); }
+  78% { transform: none; }
+}
+@keyframes bathroom-tongue {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  14% { opacity: 0; }
+  18% { opacity: 1; }
+  22% { opacity: 0; }
+  26% { opacity: 1; }
+  30% { opacity: 0; }
+  34% { opacity: 1; }
+  38%, 100% { opacity: 0; }
+}
+@keyframes bathroom-clean {
+  0%, 74% { opacity: 0; transform: scale(0.3); }
+  86% { opacity: 1; transform: scale(1.2) rotate(45deg); }
+  100% { opacity: 0; transform: scale(0.6) rotate(90deg); }
+}
+
+/* ---- Ördek yüzer: küvette sağa süzülür, döner, geri gelir; başka yerde olduğu yerde çırpınır ---- */
+.scene-bathroom #obj-duck.act-swim .actor { animation: bathroom-duck-swim 3s ease-in-out; transform-origin: 50% 100%; }
+@keyframes bathroom-duck-swim {
+  0%, 100% { transform: none; }
+  15% { transform: translate(20px, -2px) rotate(-5deg); }
+  32% { transform: translate(58px, 0) rotate(4deg); }
+  44% { transform: translate(62px, -2px) scaleX(-1); }
+  62% { transform: translate(30px, 0) scaleX(-1) rotate(-5deg); }
+  80% { transform: translate(4px, -2px) scaleX(-1) rotate(4deg); }
+  92% { transform: translate(0, 0) scaleX(1); }
+}
+.scene-bathroom #obj-duck[data-at]:not([data-at='bath:in']).act-swim .actor { animation: bathroom-duck-paddle 0.5s ease-in-out 6; }
+@keyframes bathroom-duck-paddle {
+  0%, 100% { transform: none; }
+  30% { transform: translateY(-8px) rotate(-10deg); }
+  70% { transform: translateY(-3px) rotate(10deg); }
+}
+
+/* ---- Baloncuklar uçar: salınarak yükselir, patlar, köpükten yenileri belirir ---- */
+.scene-bathroom #obj-bubble .b { animation: bathroom-bob 3s ease-in-out infinite; animation-delay: calc(var(--d) * -3); }
+@keyframes bathroom-bob { 50% { transform: translateY(-6px); } }
+.scene-bathroom #obj-bubble.act-fly .b { animation: bathroom-bubble-fly 2.4s ease-in-out both; animation-delay: var(--d); }
+.scene-bathroom #obj-bubble.act-fly .pop { animation: bathroom-pop 2.4s ease-out both; animation-delay: var(--d); }
+@keyframes bathroom-bubble-fly {
+  0% { transform: none; opacity: 1; }
+  20% { transform: translate(8px, calc(var(--rise) * 0.33)); }
+  40% { transform: translate(-6px, calc(var(--rise) * 0.66)); }
+  58% { transform: translate(6px, var(--rise)); opacity: 1; }
+  64% { transform: translate(6px, var(--rise)) scale(1.4); opacity: 0.7; }
+  68% { transform: translate(6px, var(--rise)) scale(1.6); opacity: 0; }
+  69% { transform: translateY(40px) scale(0.2); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes bathroom-pop {
+  0%, 58% { opacity: 0; }
+  62% { opacity: 1; }
+  68%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-bathroom #obj-bubble .b,
+  .scene-bathroom #obj-window[data-hold='open'] .steam path,
+  .scene-bathroom #obj-mirror[data-hold='shine']:not(.act-shine) .sparkle path,
+  .scene-bathroom #obj-cat[data-at='bath:in'] .drip path { animation: none; }
+}

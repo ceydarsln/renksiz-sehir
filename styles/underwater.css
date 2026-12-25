@@ -1,0 +1,219 @@
+/* Yuva: Deniz altı. Her kural .scene-underwater ile başlar; anahtar kare adları underwater- ile.
+   Süreler (underwater.js LAYOUT.durations ve scene.js DURATIONS): swim 3s, hide 2.6s, jump 2s,
+   sing 2.4s, shine 2s, open 1.3s. Her hareket bu sürede biter ve dinlenme hâline döner. */
+
+/* ---- "in": sandığın / teknenin kenarının altı kesilir (kesme çizgileri underwater.js IN_CLIPS) ---- */
+.scene-underwater #obj-fish:is([data-at='boat:in'], [data-at='treasure:in']) .mood { clip-path: url(#underwater-in-fish); }
+.scene-underwater #obj-octopus:is([data-at='boat:in'], [data-at='treasure:in']) .mood { clip-path: url(#underwater-in-octopus); }
+.scene-underwater #obj-crab:is([data-at='boat:in'], [data-at='treasure:in']) .mood { clip-path: url(#underwater-in-crab); }
+.scene-underwater #obj-star:is([data-at='boat:in'], [data-at='treasure:in']) .mood { clip-path: url(#underwater-in-star); }
+.scene-underwater #obj-turtle:is([data-at='boat:in'], [data-at='treasure:in']) .mood { clip-path: url(#underwater-in-turtle); }
+.scene-underwater #obj-shell:is([data-at='boat:in'], [data-at='treasure:in']) .mood { clip-path: url(#underwater-in-shell); }
+
+/* Sandığın içinde biri varsa kapak açık durur: kimsenin üstüne kapanmaz. */
+.scene-underwater:has(.obj[data-at='treasure:in']) #obj-treasure .opened { opacity: 1; }
+.scene-underwater:has(.obj[data-at='treasure:in']) #obj-treasure .closed { opacity: 0; }
+
+/* Teknedeki balık sudan çıkmış: varınca çırpınır (hareketleri .actor'da, bununla birleşir). */
+.scene-underwater .f-flop { transform-box: fill-box; transform-origin: 50% 100%; }
+.scene-underwater #obj-fish[data-at='boat:in'] .f-flop { animation: underwater-flop 0.4s ease-in-out 6 alternate; }
+@keyframes underwater-flop {
+  from { transform: rotate(-10deg); }
+  to { transform: translateY(-10px) rotate(14deg); }
+}
+
+/* Tekne su yüzünde hafifçe sallanır. */
+.scene-underwater .bob { animation: underwater-bob 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes underwater-bob { 50% { transform: translateY(3px) rotate(1.2deg); } }
+
+/* Hareket sırasında görünen parçalar */
+.scene-underwater :is(.sunbeams, .w-mouth, .notes, .splash, .ink, .halo, .gleam, .glints) { opacity: 0; }
+.scene-underwater :is(.w-body, .note, .splash, .ink, .halo, .glint, .pearl) { transform-box: fill-box; transform-origin: 50% 50%; }
+.scene-underwater :is(.o-body, .lid, .gleam, .valve-up) { transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* ---- shine: güneş parlar, suya ışık huzmeleri iner; deniz yıldızı kayada ışıldar ---- */
+.scene-underwater:has(#obj-sun.act-shine) .sunbeams { animation: underwater-beams 2s ease-in-out; }
+@keyframes underwater-beams { 30%, 70% { opacity: 1; } }
+.scene-underwater #obj-star.act-shine .halo { animation: underwater-halo 2s ease-in-out; }
+@keyframes underwater-halo {
+  0% { opacity: 0; transform: scale(0.6); }
+  40%, 65% { opacity: 0.85; transform: scale(1.1); }
+  100% { opacity: 0; transform: none; }
+}
+
+/* ---- sing: balinanın ağzı açılıp kapanır, notalar yükselir, gövdesi şarkıya uyar ---- */
+.scene-underwater #obj-whale.act-sing .w-mouth { animation: underwater-mouth 0.6s ease-in-out 4; }
+@keyframes underwater-mouth { 50% { opacity: 1; } }
+.scene-underwater #obj-whale.act-sing .notes { opacity: 1; }
+.scene-underwater #obj-whale.act-sing .note { animation: underwater-note 1.6s ease-out var(--d) both; }
+@keyframes underwater-note {
+  0% { opacity: 0; transform: scale(0.5); }
+  15% { opacity: 1; transform: scale(1); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(-18deg); }
+}
+.scene-underwater #obj-whale.act-sing .w-body { animation: underwater-song 1.2s ease-in-out 2; }
+@keyframes underwater-song {
+  25% { transform: rotate(-2.5deg); }
+  75% { transform: translateY(-3px) rotate(1.5deg); }
+}
+
+/* ---- jump: balina su yüzüne fırlar, iki kez su sıçratır ---- */
+.scene-underwater #obj-whale.act-jump .actor { animation: none; }
+.scene-underwater #obj-whale.act-jump .w-body { animation: underwater-breach 2s ease-in-out; }
+@keyframes underwater-breach {
+  0%, 100% { transform: none; }
+  12% { transform: translate(8px, 10px) rotate(3deg); }
+  42% { transform: translate(-30px, -150px) rotate(-12deg); }
+  58% { transform: translate(-44px, -146px) rotate(8deg); }
+  84% { transform: translate(-6px, 8px) rotate(2deg); }
+}
+.scene-underwater #obj-whale.act-jump .splash { animation: underwater-splash 2s ease-out; transform-origin: 50% 100%; }
+@keyframes underwater-splash {
+  0%, 28% { opacity: 0; transform: scale(0.3); }
+  40% { opacity: 1; transform: scale(1); }
+  55% { opacity: 0; transform: scale(1.2); }
+  74% { opacity: 0; transform: scale(0.3); }
+  86% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.2); }
+}
+
+/* ---- swim ---- */
+/* Köpek balığı sağa atılır, döner, geri gelir; kuyruğu çırpar. */
+.scene-underwater #obj-shark.act-swim .actor { animation: underwater-shark 3s ease-in-out; transform-origin: 50% 50%; }
+@keyframes underwater-shark {
+  0%, 100% { transform: translate(0, 0) scaleX(1); }
+  35% { transform: translate(230px, 14px) scaleX(1); }
+  44% { transform: translate(240px, 14px) scaleX(-1); }
+  86% { transform: translate(-10px, 0) scaleX(-1); }
+  94% { transform: translate(0, 0) scaleX(1); }
+}
+.scene-underwater .s-tail { transform-box: fill-box; transform-origin: 100% 50%; }
+.scene-underwater #obj-shark.act-swim .s-tail { animation: underwater-tail 0.25s ease-in-out 12 alternate; }
+@keyframes underwater-tail { to { transform: scaleY(0.65); } }
+
+/* Kaplumbağa ağır ağır sola süzülür, döner, geri gelir; yüzgeçleri kürek çeker. */
+.scene-underwater #obj-turtle.act-swim .actor { animation: underwater-turtle 3s ease-in-out; transform-origin: 50% 50%; }
+@keyframes underwater-turtle {
+  0%, 100% { transform: translate(0, 0) rotate(0) scaleX(1); }
+  40% { transform: translate(-150px, -26px) rotate(-4deg) scaleX(1); }
+  50% { transform: translate(-160px, -26px) rotate(0) scaleX(-1); }
+  90% { transform: translate(0, 0) rotate(0) scaleX(-1); }
+}
+.scene-underwater :is(.t-f1, .t-f2, .t-f3, .t-head) { transform-box: fill-box; }
+.scene-underwater .t-f1 { transform-origin: 100% 100%; }
+.scene-underwater .t-f2 { transform-origin: 100% 0%; }
+.scene-underwater .t-f3 { transform-origin: 0% 0%; }
+.scene-underwater .t-head { transform-origin: 100% 50%; }
+.scene-underwater #obj-turtle.act-swim :is(.t-f1, .t-f2, .t-f3) { animation: underwater-paddle 0.3s ease-in-out 10 alternate; }
+@keyframes underwater-paddle { to { transform: rotate(22deg); } }
+
+/* Balık sağa bir tur atar, döner, yerine gelir. */
+.scene-underwater #obj-fish.act-swim .actor { animation: underwater-fish 3s ease-in-out; transform-origin: 50% 50%; }
+@keyframes underwater-fish {
+  0%, 100% { transform: translate(0, 0) rotate(0) scaleX(1); }
+  25% { transform: translate(70px, -40px) rotate(-12deg) scaleX(1); }
+  45% { transform: translate(130px, 6px) rotate(10deg) scaleX(1); }
+  55% { transform: translate(122px, 26px) rotate(0) scaleX(-1); }
+  82% { transform: translate(30px, 20px) rotate(8deg) scaleX(-1); }
+  92% { transform: translate(0, 4px) rotate(0) scaleX(-1); }
+}
+
+/* Ahtapot büzülüp fışkırır gibi yukarı atılır (kayanın arkasından bütün gövdesi çıkar), sonra iner. */
+.scene-underwater #obj-octopus.act-swim .o-body { animation: underwater-jet 3s ease-in-out; }
+@keyframes underwater-jet {
+  0%, 100% { transform: translate(0, 0) rotate(0) scale(1, 1); }
+  12% { transform: translate(0, 0) rotate(0) scale(1.12, 0.84); }
+  32% { transform: translate(18px, -120px) rotate(8deg) scale(0.9, 1.14); }
+  46% { transform: translate(26px, -128px) rotate(0) scale(1.08, 0.92); }
+  62% { transform: translate(-8px, -150px) rotate(-8deg) scale(0.9, 1.14); }
+  86% { transform: translate(0, -30px) rotate(0) scale(1, 1); }
+}
+
+/* ---- hide ---- */
+/* Ahtapot mürekkep püskürtür, içinde kaybolur, sonra gözleri yavaşça yine görünür. */
+.scene-underwater #obj-octopus.act-hide .ink { animation: underwater-ink 2.6s ease-out; transform-origin: 50% 70%; }
+@keyframes underwater-ink {
+  0% { opacity: 0; transform: scale(0.3); }
+  12% { opacity: 0.95; transform: scale(0.85); }
+  45% { opacity: 0.85; transform: scale(1.15); }
+  80%, 100% { opacity: 0; transform: scale(1.4); }
+}
+.scene-underwater #obj-octopus.act-hide .o-body { animation: underwater-octo-hide 2.6s ease-in-out; }
+@keyframes underwater-octo-hide {
+  0%, 100% { transform: translateY(0) scale(1, 1); opacity: 1; }
+  12% { transform: translateY(8px) scale(1.06, 0.9); opacity: 1; }
+  28%, 64% { transform: translateY(64px) scale(0.8, 0.8); opacity: 0; }
+  78%, 86% { transform: translateY(28px) scale(1, 1); opacity: 1; }
+}
+
+/* Kaplumbağa başını ve yüzgeçlerini kabuğuna çeker, kabuk sallanır, sonra yine çıkar. */
+.scene-underwater #obj-turtle.act-hide .t-head { animation: underwater-tuck-head 2.6s ease-in-out; }
+@keyframes underwater-tuck-head {
+  0%, 100% { transform: translateX(0) scale(1); }
+  15%, 72% { transform: translateX(34px) scale(0.3); }
+  82% { transform: translateX(14px) scale(0.8); }
+}
+.scene-underwater #obj-turtle.act-hide :is(.t-f1, .t-f2, .t-f3) { animation: underwater-tuck 2.6s ease-in-out; }
+@keyframes underwater-tuck {
+  0%, 100% { transform: none; }
+  15%, 75% { transform: scale(0.15); }
+}
+.scene-underwater #obj-turtle.act-hide .actor { animation: underwater-shell-wobble 2.6s ease-in-out; }
+@keyframes underwater-shell-wobble {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  20%, 58%, 75% { transform: translateY(6px) rotate(0); }
+  34% { transform: translateY(6px) rotate(-3deg); }
+  46% { transform: translateY(6px) rotate(3deg); }
+}
+
+/* Balık irkilir, küçülüp kaçar, bir süre görünmez, sonra çekine çekine geri gelir. */
+.scene-underwater #obj-fish.act-hide .actor { animation: underwater-fish-hide 2.6s ease-in-out; transform-origin: 50% 50%; }
+@keyframes underwater-fish-hide {
+  0%, 100% { transform: translate(0, 0) scale(1, 1); opacity: 1; }
+  10% { transform: translate(6px, 0) scale(1.15, 0.85); opacity: 1; }
+  26%, 68% { transform: translate(-70px, 34px) scale(0.45, 0.45); opacity: 0; }
+  80% { transform: translate(-16px, 6px) scale(0.85, 0.85); opacity: 0.7; }
+}
+
+/* ---- open ---- */
+/* Sandık: kapak arkaya kalkar, altından ışık fışkırır, parıltılar döner. */
+.scene-underwater #obj-treasure.act-open .opened { animation: none; }
+.scene-underwater #obj-treasure.act-open .lid { animation: underwater-lid 1.2s ease-out; }
+@keyframes underwater-lid {
+  0% { transform: scaleY(0.1); }
+  50% { transform: scaleY(1.08); }
+  75% { transform: scaleY(0.97); }
+  100% { transform: none; }
+}
+.scene-underwater #obj-treasure.act-open .gleam { animation: underwater-gleam 1.3s ease-out; }
+@keyframes underwater-gleam {
+  0% { opacity: 0; transform: scaleY(0.2); }
+  45% { opacity: 0.9; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(1.1); }
+}
+.scene-underwater #obj-treasure.act-open .glints { opacity: 1; }
+.scene-underwater #obj-treasure.act-open .glint { animation: underwater-glint 0.9s ease-in-out var(--d) both; }
+@keyframes underwater-glint {
+  0%, 100% { opacity: 0; transform: scale(0.2) rotate(0); }
+  50% { opacity: 1; transform: scale(1.1) rotate(45deg); }
+}
+
+/* İstiridye: üst kabuk kalkar, inci büyüyüp parlar. */
+.scene-underwater #obj-shell.act-open .opened { animation: none; }
+.scene-underwater #obj-shell.act-open .valve-up { animation: underwater-valve 1.2s ease-out; }
+@keyframes underwater-valve {
+  0% { transform: translateY(26px) scaleY(0.3); }
+  55% { transform: translateY(-4px) scaleY(1.06); }
+  100% { transform: none; }
+}
+.scene-underwater #obj-shell.act-open .pearl { animation: underwater-pearl 1.2s ease-out; }
+@keyframes underwater-pearl {
+  0%, 40% { transform: scale(0.4); }
+  70% { transform: scale(1.25); }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-underwater .bob, .scene-underwater #obj-fish[data-at] .f-flop { animation: none; }
+}

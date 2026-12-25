@@ -1,0 +1,43 @@
+.scene-market .carry-bag,
+.scene-market .payment,
+.scene-market .cat-bowl,
+.scene-market .milk-level,
+.scene-market .food-level { opacity: 0; }
+
+.scene-market #obj-girl.act-walk .actor { animation: market-walk 2.4s ease-in-out; }
+@keyframes market-walk {
+  36% { transform: translateX(-70px); }
+  64% { transform: translateX(39px); }
+}
+
+.scene-market #obj-girl.act-carry .actor { animation: market-carry 2.4s ease-in-out; }
+.scene-market #obj-girl.act-carry .carry-bag,
+.scene-market #obj-girl.act-pay .payment,
+.scene-market #obj-cat.act-drink .cat-bowl,
+.scene-market #obj-cat.act-drink .milk-level,
+.scene-market #obj-cat.act-eat .cat-bowl,
+.scene-market #obj-cat.act-eat .food-level { opacity: 1; }
+
+@keyframes market-carry {
+  48% { transform: translate(86px, -5px); }
+}
+.scene-market #obj-girl.act-pay .coin { animation: market-coin 1.8s ease-out both; }
+@keyframes market-coin {
+  20% { transform: none; opacity: 1; }
+  75%, 100% { transform: translate(20px, -26px); opacity: 0; }
+}
+
+.scene-market #obj-cat.act-eat .kitty,
+.scene-market #obj-cat.act-drink .kitty {
+  animation: market-cat-lap 0.38s ease-in-out 5 alternate;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+@keyframes market-cat-lap {
+  to { rotate: 5deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-market .obj .actor,
+  .scene-market .obj .actor * { animation: none !important; }
+}
