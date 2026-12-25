@@ -3,6 +3,8 @@
 Kelimelerini kaybetmiş bir şehre İngilizce kelimelerle renk geri getiren bir kelime öğrenme uygulaması.
 Kelime bir sınav sorusu değil, bir araçtır: söylediğin kelime sahnede canlanır. Unuttuğun kelime de şehirde solar.
 
+**Canlı sürüm:** https://ceydarsln.github.io/renksiz-sehir/ (GitHub Pages, `main` dalının kökünden yayınlanır)
+
 ## Çalıştırma
 
 Derleme adımı ve bağımlılık yok. Herhangi bir statik sunucu yeter:
@@ -31,7 +33,17 @@ Renksiz Şehir ana ekrana eklenebilir ve internetsiz açılır.
 - **İnternetsiz:** ilk açılışta bütün dosyalar önbelleğe alınır. Sonra internet yokken de uygulama açılır, ilerleme kaydı (IndexedDB) cihazda durur. Seslendirme cihazın kendi sesleriyle çalışır. Konuşma tanıma çoğu tarayıcıda internet ister; internet yokken öğrenci yazarak oynar ve yol gösterici bunu söyler.
 - **Güncelleme:** `sw.js` önce ağa bakar ve tarayıcının HTTP önbelleğini de sunucuya sordurur (`cache: 'no-cache'`). İnternet varken her açılışta en yeni dosyalar gelir; sunucu `Cache-Control` göndermese bile eski bir modül yenileriyle karışmaz. Ağ 4 saniyede cevap vermezse önbellekteki sürüm açılır.
 - **Önbellek listesi elle tutulmaz:** service worker kurulurken `src/main.js`'ten başlayıp import satırlarını izler. Yeni modül eklemek için `sw.js`'e dokunmak gerekmez.
-- **HTTPS gerekir:** service worker yalnızca `localhost`'ta ve HTTPS'te çalışır. Telefondan `http://192.168.x.x:5178` ile açınca uygulama çalışır ama yüklenemez ve internetsiz açılmaz. Gerçek telefonda denemek için HTTPS bir yere (GitHub Pages, Netlify...) koymak gerekir.
+- **HTTPS gerekir:** service worker yalnızca `localhost`'ta ve HTTPS'te çalışır. Telefondan `http://192.168.x.x:5178` ile açınca uygulama çalışır ama yüklenemez ve internetsiz açılmaz. Gerçek telefonda canlı sürümü (yukarıdaki GitHub Pages adresi) aç.
+
+### Yayına koyma
+
+Klasör `ceydarsln/renksiz-sehir` deposudur. GitHub Pages `main` dalının kökünü yayınlar; `.nojekyll` Jekyll'ı kapatır. Güncellemek için:
+
+```bash
+git add -A && git commit -m "..." && git -c credential.helper=osxkeychain push
+```
+
+Bir iki dakika içinde canlı sürüm yenilenir. Açık sekmeler yeni dosyaları bir sonraki açılışta alır (`sw.js` önce ağa bakar).
 
 Simgeler `icons/icon.svg`'den üretilir (Node olmadığı için macOS'un QuickLook'uyla):
 
@@ -274,7 +286,7 @@ Kayıt IndexedDB'de `progress` anahtarında tutulur. Tek sahneli ilk sürümün 
 
 ## Sıradaki adımlar
 
-1. **HTTPS'e koymak:** gerçek telefonda yükleme ve internetsiz açılışı denemek için (GitHub Pages ya da Netlify yeter; derleme adımı yok).
+1. **Gerçek telefonda denemek:** canlı sürümde ana ekrana ekleme, internetsiz açılış ve gerçek mikrofonla konuşma tanıma.
 2. **Yatay telefon:** başlık, yol gösterici ve söyleme çubuğu dikeyde ~200 piksel bırakıyor; yatayda bunları sahnenin üstüne bindirmek gerekir.
 3. **Akşam hikâyesi:** bilinen kelimeler + 1–2 yeni kelimeyle üretilen mikro hikâye (sunucu tarafı).
 4. **Cümle tezgâhında sıfatlar:** "big", "small", "red"; nesne cümleye göre büyür ya da boyanır.
